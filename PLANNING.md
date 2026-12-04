@@ -62,8 +62,8 @@ The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` fi
 
 | Area | Proposed application call | Contract to implement later |
 | --- | --- | --- |
-| Routing | `Route.Get "/users/{id}", "UserController@Show"` | Match method and path; pass `{id}` to the action request |
-| API routing | `Route.Get "/api/users/{id}", "ApiUserController@Show"` | Register API paths with an explicit `/api` prefix |
+| Routing | `Route.MapGet "/users/{id}", "UserController@Show"` | Match method and path; pass `{id}` to the action request |
+| API routing | `Route.MapGet "/api/users/{id}", "ApiUserController@Show"` | Register API paths with an explicit `/api` prefix |
 | Controller | `Set Show = View.Render("users.show", data)` | Receive a request and return a renderable result |
 | API controller | `Set Show = HttpResponse.Json(user)` | Return a JSON response with the correct content type and status |
 | Kernel | `Middleware = Array("AddAppHeader")` | Register global middleware in order |
@@ -72,9 +72,9 @@ The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` fi
 | Blade | `{{ user.Name }}` and `@foreach (users as user)` | Escape HTML output and iterate over a collection |
 | Model | `Set user = model.Find(id)` | Expose a Laravel-like model call through an instance |
 | Seeder | `Set seeder = New DatabaseSeeder`, then `seeder.Run` | Insert example users from a CLI-safe entry point |
-| DB | `Set query = DB.Table("users")` | Return a query object with `Get`, `Find`, and `Insert` methods |
+| DB | `Set query = DB.Table("users")` | Return a query object with `Fetch`, `Find`, and `Insert` methods |
 
-VBScript cannot call static model methods such as `User::find`; the draft uses `Set model = New User` before `model.Find(id)`. `Get` is expected to return a collection of row objects, while `Find` returns one row object with `Id`, `Name`, and `Email`. `Insert` accepts a `Scripting.Dictionary` of column names and values. Database provider selection, connection configuration, schema creation, parameterized ADO commands, missing-record behavior, and error handling remain runtime decisions. All supported database paths must use parameterized queries.
+VBScript cannot call static model methods such as `User::find`; the draft uses `Set model = New User` before `model.Find(id)`. VBScript also reserves `Get`, so route registration uses `MapGet` and collection queries use `Fetch`. `Fetch` returns an array of row dictionaries, while `Find` returns one row dictionary with `id`, `name`, and `email`. `Insert` accepts a `Scripting.Dictionary` of column names and values. Database provider selection, connection configuration, schema creation, parameterized ADO commands, missing-record behavior, and error handling remain runtime decisions. All supported database paths must use parameterized queries.
 
 The API route file spells out `/api` because no route-group or automatic prefix mechanism exists yet. `ApiUserController` avoids a VBScript class-name collision with the web `UserController`; `HttpResponse.Json` avoids colliding with Classic ASP's built-in `Response` object. The future JSON response layer must serialize only intended fields, handle missing records and invalid route parameters, and set the response status and content type deliberately.
 

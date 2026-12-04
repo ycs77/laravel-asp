@@ -3,7 +3,7 @@ Class User
     Public Function All()
         Dim query
         Set query = DB.Table("users")
-        All = query.Get()
+        All = query.Fetch()
     End Function
 
     Public Function Find(id)

@@ -24,7 +24,7 @@ Class DatabaseQuery
         m_connectionString = connectionString
     End Sub
 
-    Public Function Get()
+    Public Function Fetch()
         Dim connection, recordset, rows(), count
         Set connection = CreateObject("ADODB.Connection")
         connection.Open m_connectionString
@@ -43,9 +43,9 @@ Class DatabaseQuery
         recordset.Close
         connection.Close
         If count = 0 Then
-            Get = Array()
+            Fetch = Array()
         Else
-            Get = rows
+            Fetch = rows
         End If
     End Function
 

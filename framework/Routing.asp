@@ -17,7 +17,7 @@ Class RouteRegistry
         m_count = 0
     End Sub
 
-    Public Sub Get(path, handler)
+    Public Sub MapGet(path, handler)
         Dim route
         Set route = CreateObject("Scripting.Dictionary")
         route.Add "path", path
