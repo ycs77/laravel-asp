@@ -1,10 +1,33 @@
-# Laravel ASP
+<div align="center">
 
-### The web framework for timeless applications.
+<h1>Laravel ASP</h1>
 
-Build tomorrow's applications with yesterday's technology.
+<p><strong>The web framework for timeless applications.</strong><br>
+Build tomorrow's applications with yesterday's technology.</p>
 
-[![Windows CI](https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml)
+<p>
+  <a href="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml"><img src="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml/badge.svg?branch=main" alt="Windows CI"></a>
+  <img src="https://img.shields.io/badge/Classic%20ASP-VBScript-D92D20?style=flat-square" alt="Classic ASP with VBScript">
+  <img src="https://img.shields.io/badge/runtime-IIS-2F3A4A?style=flat-square" alt="Runs on IIS">
+  <img src="https://img.shields.io/badge/database-Access%20%2B%20Jet-8B5CF6?style=flat-square" alt="Access and Jet database">
+</p>
+
+<p>
+  <a href="#getting-started">Getting Started</a> ·
+  <a href="#example">Example</a> ·
+  <a href="#philosophy">Philosophy</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#acknowledgments">Acknowledgments</a>
+</p>
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> **Laravel ASP is an unofficial, satirical project.** It is not affiliated with, endorsed by, or connected to Laravel or Laravel Holdings Inc. "Laravel" is used here purely for parody and commentary.
+
+---
 
 Laravel ASP brings Laravel-style MVC to Classic ASP and VBScript. It runs on IIS and includes routing, controllers, middleware, views, and an ADO data layer.
 
@@ -72,4 +95,10 @@ Laravel ASP keeps Laravel's familiar application structure while using the simpl
 
 Inspired by [Laravel](https://laravel.com/) and [Laravel COBOL](https://github.com/pihedy/laravel-cobol). Classic ASP with VBScript was the first language the project's author learned to program in.
 
-Laravel ASP is independent and is not affiliated with or endorsed by Laravel.
+---
+
+<div align="center">
+
+<sub>Laravel ASP is an unofficial satirical project and is not affiliated with Laravel or Laravel Holdings Inc.</sub>
+
+</div>
