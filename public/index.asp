@@ -28,7 +28,7 @@ View.Configure fileSystem.GetAbsolutePathName(Server.MapPath(".") & "\..\resourc
 <!--#include file="../routes/web.asp"-->
 <!--#include file="../routes/api.asp"-->
 <%
-Dim requestPath, currentRequest, matched, kernel, chain, result, header
+Dim requestPath, currentRequest, matched, kernel, chain, result, header, errorNumber, errorDescription
 requestPath = CStr(Request.QueryString("__path"))
 If Len(requestPath) = 0 Then requestPath = CStr(Request.ServerVariables("URL"))
 If requestPath = "/index.asp" Then requestPath = "/"
@@ -48,6 +48,10 @@ Else
     On Error Resume Next
     Set result = chain.Handle(currentRequest)
     If Err.Number <> 0 Then
+        errorNumber = Err.Number
+        errorDescription = Left(Replace(Replace(Replace(Err.Description, ",", ";"), vbCr, " "), vbLf, " "), 30)
+        Err.Clear
+        Response.AppendToLog "ASP " & Hex(errorNumber) & " " & errorDescription
         Err.Clear
         If Left(requestPath, 5) = "/api/" Then
             Set result = HttpResponse.JsonError(500, "Internal Server Error")
