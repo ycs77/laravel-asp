@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation is a root welcome page under `public/`, with `public/index.asp` as its entry point. `WelcomeController` returns a fixed-data `User` object to the entry point for rendering by an ASP view; there is no database connection. Windows CI verified the User-based welcome page on IIS. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing roadmap.
+The current implementation uses `public/index.asp` as a front controller, root-level application files for GET web and API routes, a small Blade-inspired renderer, and ADO/Jet database access. A 32-bit Windows Script Host command creates and seeds the local Access database. IIS serves `public/` and loads sibling source files through parent-path includes. Windows CI verifies the HTTP behavior on IIS. The remaining candidate designs below are not implemented unless stated otherwise. The README contains the user-facing roadmap.
 
 ## Classic ASP Background
 
@@ -55,6 +55,30 @@ Windows container development introduces host/image compatibility requirements a
 A future container setup could start from Microsoft's Windows Server Core IIS image and enable the `IIS-ASP` feature. Image tags, host compatibility, feature installation, application layout, and HTTP behavior all need validation before documenting a working setup. No Dockerfile is currently provided.
 
 ## Proposed Framework Design
+
+### Application API
+
+The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` files define the current application-facing API. `public/index.asp` includes them from outside the IIS document root. The following contracts describe the supported path; broader Laravel behavior is not implied.
+
+| Area | Application call | Current behavior |
+| --- | --- | --- |
+| Routing | `RouteGet "/users/{id}", webUsersHandler, "Show"` | Match GET paths and pass numeric route parameters to a controller object |
+| API routing | `RouteGet "/api/users/{id}", apiUsersHandler, "Show"` | Register API paths with an explicit `/api` prefix |
+| Controller | `Set Show = View.Render("users.show", data)` | Receive a request and return a renderable result |
+| API controller | `Set Show = HttpResponse.Json(user)` | Return a JSON response with the correct content type and status |
+| Kernel | `Middleware = Array(responseHeaders)` | Register global middleware objects in order |
+| Middleware | `Set response = nextHandler.Handle(request)` | Pass control through an object because VBScript has no closures |
+| View | `View.Render("users.show", data)` | Resolve a named view and pass a dictionary of variables |
+| Blade | `{{ user.Name }}` and `@foreach (users as user)` | Escape HTML output and iterate over a collection |
+| Model | `Set user = model.Find(id)` | Expose a Laravel-like model call through an instance |
+| Seeder | `Set seeder = New DatabaseSeeder`, then `seeder.Run` | Insert example users from a CLI-safe entry point |
+| DB | `Set query = DB.Table("users")` | Query a table with numeric `id` through `Fetch`, `Find`, and `Insert` |
+
+VBScript cannot call static model methods such as `User::find`; the application uses `Set model = New User` before `model.Find(id)`. VBScript reserves `Get`, so route registration uses `RouteGet` and collection queries use `Fetch`. A route stores a controller object and action name; the controller's `Handle` method selects the action. `Fetch` returns an array of dictionaries built from ADO fields, while `Find` returns one dictionary or `Nothing`. The query methods assume a numeric `id` column. `Find` uses an ADO parameter; `Insert` loops over a dictionary's columns and writes their values through an updatable ADO recordset. Table and column names use a small identifier check because SQL identifiers cannot be parameterized; Jet enforces the remaining field constraints.
+
+The API route file spells out `/api` because no route-group or automatic prefix mechanism exists yet. `ApiUserController` avoids a VBScript class-name collision with the web `UserController`; `HttpResponse.Json` avoids colliding with Classic ASP's built-in `Response` object. The JSON layer supports the current row dictionaries and arrays. Invalid numeric routes do not match; missing user records return 404.
+
+The Blade syntax is a small dialect, not the PHP Blade parser. `{{ }}` HTML-escapes its value; `@foreach` has no `$` prefixes because the application language is VBScript. Raw output, nested loops, and layouts are not supported. Application files are outside the public document root, and the CLI Seeder runs without ASP request objects.
 
 ### Request Lifecycle
 
@@ -108,6 +132,7 @@ database/
     Migrations/
     Seeders/
 framework/
+    src/
 public/
     index.asp
 resources/
@@ -121,7 +146,7 @@ asptisan.bat
 asptisan.vbs
 ```
 
-The entry point and `web.config` are in `public/`; IIS must point its site document root there. The current MVC example keeps its included source files in `public/app/` because Classic ASP resolves static includes relative to the entry point without enabling parent paths. IIS request filtering denies direct requests to that directory. The rest of the proposed layout is not present yet. Storage and future application code need appropriate access controls.
+The entry point and `web.config` are in `public/`; IIS must point its site document root there. The front controller includes the root-level application and framework code through parent paths, enabled in the site's ASP settings. The `.mdb` file remains at `database/laravel-asp.mdb` outside the document root and needs modify permission on the `database` directory for the 32-bit IIS application pool to create a Jet lock file. Storage and future application code need appropriate access controls.
 
 ## Asptisan CLI Direction
 
@@ -147,7 +172,7 @@ Use a Windows execution target for runtime feedback. Source inspection or a subs
 
 ### Windows CI
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS and Classic ASP, serves `public/` from a loopback site, and checks the HTTP status, content type, and response body at `/`. It also checks that direct requests to the MVC source files return HTTP 404. The MVC example passed these checks on GitHub Actions.
+The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS, Classic ASP, URL Rewrite, and the 32-bit Jet execution path; seeds the sample database; and serves `public/` from a loopback site. It checks the welcome page, HTML and JSON user routes, HTML escaping, missing-record responses, middleware header, and direct-access protection for application source and data.
 
 Add rewrite and database scenarios only when those features exist.
 
