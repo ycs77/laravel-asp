@@ -32,25 +32,25 @@ jobs:
         run: choco install urlrewrite -y --no-progress
 
       - name: Verify CLI commands
-        run: .\testd\cli.ps1
+        run: .\tests\cli.ps1
 
       - name: Seed application database
-        run: .\testd\db-setup.ps1
+        run: .\tests\db-setup.ps1
 
       - name: Exercise database with another table
-        run: .\testd\db-query.ps1
+        run: .\tests\db-query.ps1
 
       - name: Configure loopback IIS site
-        run: .\testd\site-setup.ps1
+        run: .\tests\site-setup.ps1
 
       - name: Verify the Classic ASP response
-        run: .\testd\welcome.ps1
+        run: .\tests\welcome.ps1
 
       - name: Verify web and API routes
-        run: .\testd\routes.ps1
+        run: .\tests\routes.ps1
 
       - name: Verify user creation and CSRF
-        run: .\testd\user-creation.ps1
+        run: .\tests\user-creation.ps1
 
       - name: Verify server-side ASP error logging
-        run: .\testd\error-logging.ps1
+        run: .\tests\error-logging.ps1
