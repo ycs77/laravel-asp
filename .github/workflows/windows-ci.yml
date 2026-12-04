@@ -32,7 +32,7 @@ jobs:
         run: choco install urlrewrite -y --no-progress
 
       - name: Verify CLI commands
-        run: .\tests\cli.ps1
+        run: .\tests\CliTest.ps1
 
       - name: Seed application database
         run: |
@@ -43,7 +43,7 @@ jobs:
 
       - name: Exercise database with another table
         run: |
-          & "$env:windir\SysWOW64\cscript.exe" //nologo tests\database.vbs
+          & "$env:windir\SysWOW64\cscript.exe" //nologo tests\DatabaseTest.vbs
           if ($LASTEXITCODE -ne 0) { throw 'Generic database query failed.' }
 
       - name: Configure loopback IIS site
@@ -87,13 +87,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not grant database write access.' }
 
       - name: Verify the Classic ASP response
-        run: .\tests\welcome.ps1
+        run: .\tests\WelcomeTest.ps1
 
       - name: Verify web and API routes
-        run: .\tests\routes.ps1
+        run: .\tests\RoutesTest.ps1
 
       - name: Verify user creation and CSRF
-        run: .\tests\user-creation.ps1
+        run: .\tests\UserCreationTest.ps1
 
       - name: Verify server-side ASP error logging
-        run: .\tests\error-logging.ps1
+        run: .\tests\ErrorLoggingTest.ps1
