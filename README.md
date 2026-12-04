@@ -10,16 +10,16 @@ Inspired by [Laravel COBOL](https://github.com/pihedy/laravel-cobol), Laravel AS
 
 Every framework starts somewhere. This one starts with `Hello World`.
 
-The project currently contains a single `index.asp` that writes a plain-text response. Routing, templates, database access, and command-line tools are on the roadmap.
+The project currently contains a single `public/index.asp` that writes a plain-text response. Routing, templates, database access, and command-line tools are on the roadmap.
 
 ## Getting Started
 
 You'll need Windows with IIS and the Classic ASP feature enabled. This is Classic ASP, not ASP.NET.
 
 1. Enable IIS and its **ASP** feature under **Application Development Features** in Windows Features.
-2. Create a test site in IIS and point its physical path to the Windows folder containing `index.asp`. If you're working in WSL, copy the file to a local Windows folder first.
+2. Create a test site in IIS and point its physical path to this repository's `public` folder, which contains `index.asp` and `web.config`. If you're working in WSL, copy the `public` folder to a local Windows folder first.
 3. Give the site's application pool identity read access to that folder.
-4. Start the site and visit `http://localhost:<port>/index.asp`, using the port configured for your site.
+4. Start the site and visit `http://localhost:<port>/`, using the port configured for your site. The included `web.config` sets `index.asp` as the default document.
 
 Expected response:
 
@@ -29,11 +29,13 @@ Hello World
 
 Serve the file through IIS; opening it directly or using a static file server won't execute ASP.
 
+If `/index.asp` works but `/` returns HTTP 403.14, make sure the included `web.config` is in the site's physical root. Directory browsing is not required.
+
 Windows containers require a compatible Windows host; a Docker setup is not available yet.
 
 ## Windows CI
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) runs on pushes and pull requests and can be started manually from the Actions tab. It sets up IIS with Classic ASP on Windows Server 2022 and checks that `/index.asp` returns HTTP 200, `text/plain`, and `Hello World`.
+The [Windows CI workflow](.github/workflows/windows-ci.yml) runs on pushes and pull requests and can be started manually from the Actions tab. It sets up IIS with Classic ASP on Windows Server 2022 and checks that `/` returns HTTP 200, `text/plain`, and `Hello World`.
 
 The first run on GitHub Actions is pending.
 
@@ -42,8 +44,8 @@ The first run on GitHub Actions is pending.
 ### Foundation
 
 - [x] Document the project and local setup.
-- [x] Add a minimal `index.asp` Hello World.
-- [ ] Verify HTTP 200 and the Hello World response on Windows IIS.
+- [x] Add a minimal `public/index.asp` Hello World.
+- [x] Verify HTTP 200 and the Hello World response on Windows IIS.
 - [x] Add a Windows CI workflow for the IIS smoke test.
 - [ ] Explore a Windows container workflow for development and deployment.
 

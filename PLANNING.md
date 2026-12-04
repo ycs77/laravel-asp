@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation is only a root-level `index.asp` Hello World. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing TODO list.
+The current implementation is only a `public/index.asp` Hello World with a default-document `public/web.config`. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing TODO list.
 
 ## Classic ASP Background
 
@@ -121,7 +121,7 @@ asptisan.bat
 asptisan.vbs
 ```
 
-This layout is not present yet. Moving the entry point into `public/` would require updating IIS setup and documentation together. Only the public directory should be exposed as the site's document root; storage and application code need appropriate access controls.
+The entry point and `web.config` are in `public/`; IIS must point its site document root there. The rest of this proposed layout is not present yet. Only the public directory should be exposed as the site's document root; storage and application code need appropriate access controls.
 
 ## Asptisan CLI Direction
 
@@ -147,7 +147,7 @@ Use a Windows execution target for runtime feedback. Source inspection or a subs
 
 ### Windows CI
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS and Classic ASP, serves only `index.asp` from a loopback site, and checks the HTTP status, content type, and response body. The first hosted run is pending.
+The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS and Classic ASP, serves `public/` from a loopback site, and checks the HTTP status, content type, and response body at `/`. The first hosted run is pending.
 
 Add rewrite and database scenarios only when those features exist.
 
