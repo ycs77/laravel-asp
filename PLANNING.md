@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation is a root welcome page under `public/`, with `public/index.asp` as its entry point. `WelcomeController` passes a fixed-data `User` object to an ASP view; there is no database connection. The previous Hello World MVC example passed Windows CI, and the User-based version awaits its CI run. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing roadmap.
+The current implementation is a root welcome page under `public/`, with `public/index.asp` as its entry point. `WelcomeController` returns a fixed-data `User` object to the entry point for rendering by an ASP view; there is no database connection. Windows CI verified the User-based welcome page on IIS. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing roadmap.
 
 ## Classic ASP Background
 
