@@ -209,24 +209,17 @@ jobs:
           $source = $source.Replace($needle, $injected)
           [System.IO.File]::WriteAllText($controller, $source,
             (New-Object System.Text.UTF8Encoding($false)))
-          $frontController = Join-Path $env:SystemDrive 'inetpub\laravel-asp-ci\public\index.asp'
-          $source = [System.IO.File]::ReadAllText($frontController)
-          $logCall = 'Response.AppendToLog "ASP " & Hex(errorNumber) & " " & errorDescription'
-          if (-not $source.Contains($logCall)) { throw 'Could not instrument the CI log call.' }
-          $instrumented = $logCall + "`r`n" + '        Response.AddHeader "X-CI-Log-Error", CStr(Err.Number) & " " & Err.Description'
-          $source = $source.Replace($logCall, $instrumented)
-          [System.IO.File]::WriteAllText($frontController, $source,
-            (New-Object System.Text.UTF8Encoding($false)))
           Restart-WebAppPool -Name 'DefaultAppPool'
           Start-Sleep -Seconds 2
 
           $bodyFile = Join-Path $env:RUNNER_TEMP 'laravel-asp-error-body.txt'
-          $headerFile = Join-Path $env:RUNNER_TEMP 'laravel-asp-error-headers.txt'
-          $status = & curl.exe -s -D $headerFile -o $bodyFile -w '%{http_code}' 'http://127.0.0.1:8080/'
+          $status = & curl.exe -s -o $bodyFile -w '%{http_code}' 'http://127.0.0.1:8080/'
           if ($status -ne '500') { throw "Expected an injected error to return 500, got $status." }
           if ((Get-Content -LiteralPath $bodyFile -Raw) -ne 'Internal Server Error') {
             throw 'The error response exposed details or changed unexpectedly.'
           }
+          & "$env:windir\System32\netsh.exe" http flush logbuffer
+          if ($LASTEXITCODE -ne 0) { throw 'Could not flush the IIS log buffer.' }
 
           $found = $false
           for ($attempt = 0; $attempt -lt 10 -and -not $found; $attempt++) {
@@ -240,7 +233,6 @@ jobs:
             if (-not $found) { Start-Sleep -Seconds 1 }
           }
           if (-not $found) {
-            Get-Content -LiteralPath $headerFile
             foreach ($logFile in $logFiles) {
               Write-Host $logFile.FullName
               Get-Content -LiteralPath $logFile.FullName -Tail 5
