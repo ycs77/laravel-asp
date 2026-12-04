@@ -11,6 +11,7 @@
 <!--#include file="../app/Http/Controllers/Api/UserController.asp"-->
 <!--#include file="../app/Http/Middleware/ConfigureResponseHeaders.asp"-->
 <!--#include file="../app/Http/Middleware/VerifyCsrfToken.asp"-->
+<!--#include file="../app/Http/Middleware/Authenticate.asp"-->
 <!--#include file="../app/Http/Kernel.asp"-->
 <%
 Response.Buffer = True
@@ -43,7 +44,7 @@ Else
     currentRequest.SetRouteParameters matched.Parameters
     Set kernel = New HttpKernel
     Set chain = New MiddlewareNext
-    chain.Configure kernel.Middleware, 0, matched
+    chain.Configure kernel.MiddlewareFor(matched), 0, matched
     On Error Resume Next
     Set result = chain.Handle(currentRequest)
     If Err.Number <> 0 Then
@@ -63,6 +64,7 @@ Select Case result.StatusCode
     Case 200: Response.Status = "200 OK"
     Case 302: Response.Status = "302 Found"
     Case 404: Response.Status = "404 Not Found"
+    Case 401: Response.Status = "401 Unauthorized"
     Case 419: Response.Status = "419 Page Expired"
     Case 422: Response.Status = "422 Unprocessable Entity"
     Case Else: Response.Status = "500 Internal Server Error"

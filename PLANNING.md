@@ -65,10 +65,12 @@ The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` fi
 | Routing | `RouteGet "/users/{id}", webUsersHandler, "Show"` | Match GET paths and pass numeric route parameters to a controller object |
 | POST routing | `RoutePost "/users", webUsersHandler, "Store"` | Match POST paths and dispatch to the user controller |
 | API routing | `RouteGet "/api/users/{id}", apiUsersHandler, "Show"` | Register API paths with an explicit `/api` prefix |
+| Route middleware | `RouteMiddleware apiAuth` | Attach a middleware object to the preceding route |
 | Controller | `Set Show = View.Render("users.show", data)` | Receive a request and return a renderable result |
 | API controller | `Set Show = HttpResponse.Json(user)` | Return a JSON response with the correct content type and status |
 | Kernel | `Middleware = Array(responseHeaders, csrfMiddleware)` | Register global middleware objects in order |
 | Middleware | `Set response = nextHandler.Handle(request)` | Pass control through an object because VBScript has no closures |
+| API authentication | `request.Header("X-API-Key")` | Compare the header with the application pool's `LARAVEL_ASP_API_KEY`; return JSON 401 for missing or incorrect keys |
 | View | `View.Render("users.show", data)` | Resolve a named view and pass a dictionary of variables |
 | Blade | `{{ user.Name }}` and `@foreach (users as user)` | Escape HTML output and iterate over a collection |
 | CSRF | `@csrf` | Render a session-backed hidden token and reject mismatched web POSTs with 419 |
@@ -78,7 +80,7 @@ The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` fi
 
 VBScript cannot call static model methods such as `User::find`; the application uses `Set model = New User` before `model.Find(id)`. VBScript reserves `Get`, so route registration uses `RouteGet` and collection queries use `Fetch`. A route stores a controller object and action name; the controller's `Handle` method selects the action. `Fetch` returns an array of dictionaries built from ADO fields, while `Find` returns one dictionary or `Nothing`. The query methods assume a numeric `id` column. `Find` uses an ADO parameter; `Insert` loops over a dictionary's columns and writes their values through an updatable ADO recordset. Table and column names use a small identifier check because SQL identifiers cannot be parameterized; Jet enforces the remaining field constraints.
 
-The API route file spells out `/api` because no route-group or automatic prefix mechanism exists yet. `ApiUserController` avoids a VBScript class-name collision with the web `UserController`; `HttpResponse.Json` avoids colliding with Classic ASP's built-in `Response` object. The JSON layer supports the current row dictionaries and arrays. Invalid numeric routes do not match; missing user records return 404. The web user form checks name and email, inserts through the model, and redirects to `/users/{id}`. API authentication is outside this flow.
+The API route file spells out `/api` because no route-group or automatic prefix mechanism exists yet. Each API user route attaches `Authenticate` with `RouteMiddleware`; the kernel runs it after global middleware. `ApiUserController` avoids a VBScript class-name collision with the web `UserController`; `HttpResponse.Json` avoids colliding with Classic ASP's built-in `Response` object. The JSON layer supports the current row dictionaries and arrays. Invalid numeric routes do not match; authenticated requests for missing user records return 404. The web user form checks name and email, inserts through the model, and redirects to `/users/{id}`. The API key guard is a small example, not a user login system.
 
 The Blade syntax is a small dialect, not the PHP Blade parser. `{{ }}` HTML-escapes its value; `@foreach` has no `$` prefixes because the application language is VBScript; `@csrf` writes a hidden field with a session token. Raw output, nested loops, and layouts are not supported. Application files are outside the public document root, and the CLI Seeder runs without ASP request objects.
 
@@ -174,7 +176,7 @@ Use a Windows execution target for runtime feedback. Source inspection or a subs
 
 ### Windows CI
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS, Classic ASP, URL Rewrite, and the 32-bit Jet execution path; seeds the sample database; and serves `public/` from a loopback site. It checks the welcome page, HTML and JSON user routes, HTML escaping, missing-record responses, middleware header, CSRF and user creation, and direct-access protection for application source and data.
+The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS, Classic ASP, URL Rewrite, and the 32-bit Jet execution path; seeds the sample database; and serves `public/` from a loopback site. It checks the welcome page, HTML and JSON user routes, HTML escaping, missing-record responses, middleware header, API key authentication, CSRF and user creation, and direct-access protection for application source and data.
 
 Add rewrite and database scenarios only when those features exist.
 
