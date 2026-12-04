@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation is a root welcome page under `public/`, with `public/index.asp` as its entry point. `WelcomeController` returns a fixed-data `User` object to the entry point for rendering by an ASP view; there is no database connection. Windows CI verified the User-based welcome page on IIS. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing roadmap.
+The current implementation is a root welcome page under `public/`, with `public/index.asp` as its entry point. `WelcomeController` returns a fixed-data `User` object to the entry point for rendering by an ASP view; there is no database connection. Windows CI verified the User-based welcome page on IIS. The application files under the repository root are a separate API draft and are not loaded by the current entry point. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing roadmap.
 
 ## Classic ASP Background
 
@@ -55,6 +55,26 @@ Windows container development introduces host/image compatibility requirements a
 A future container setup could start from Microsoft's Windows Server Core IIS image and enable the `IIS-ASP` feature. Image tags, host compatibility, feature installation, application layout, and HTTP behavior all need validation before documenting a working setup. No Dockerfile is currently provided.
 
 ## Proposed Framework Design
+
+### Application API Draft
+
+The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` files show the intended application-facing API before any framework implementation. They are not included by `public/index.asp` and do not make the routes, templates, middleware, or database calls available. The existing welcome page under `public/app/` remains the only running example. These names and call patterns are for review before building the runtime behind them.
+
+| Area | Proposed application call | Contract to implement later |
+| --- | --- | --- |
+| Routing | `Route.Get "/users/{id}", "UserController@Show"` | Match method and path; pass `{id}` to the action request |
+| Controller | `Set Show = View.Render("users.show", data)` | Receive a request and return a renderable result |
+| Kernel | `Middleware = Array("AddAppHeader")` | Register global middleware in order |
+| Middleware | `Set response = nextHandler.Handle(request)` | Pass control through an object because VBScript has no closures |
+| View | `View.Render("users.show", data)` | Resolve a named view and pass a dictionary of variables |
+| Blade | `{{ user.Name }}` and `@foreach (users as user)` | Escape HTML output and iterate over a collection |
+| Model | `Set user = model.Find(id)` | Expose a Laravel-like model call through an instance |
+| Seeder | `Set seeder = New DatabaseSeeder`, then `seeder.Run` | Insert example users from a CLI-safe entry point |
+| DB | `Set query = DB.Table("users")` | Return a query object with `Get`, `Find`, and `Insert` methods |
+
+VBScript cannot call static model methods such as `User::find`; the draft uses `Set model = New User` before `model.Find(id)`. `Get` is expected to return a collection of row objects, while `Find` returns one row object with `Id`, `Name`, and `Email`. `Insert` accepts a `Scripting.Dictionary` of column names and values. Database provider selection, connection configuration, schema creation, parameterized ADO commands, missing-record behavior, and error handling remain runtime decisions. All supported database paths must use parameterized queries.
+
+The proposed Blade syntax is a small dialect, not the PHP Blade parser. `{{ }}` must HTML-escape its value; `@foreach` has no `$` prefixes because the application language is VBScript. The draft does not specify raw output or layout semantics. Before wiring these files into IIS, the bootstrap must resolve root-level application files without exposing them as public URLs or relying on unreviewed parent-path settings. A CLI seeder must also work without ASP request objects.
 
 ### Request Lifecycle
 
@@ -121,7 +141,7 @@ asptisan.bat
 asptisan.vbs
 ```
 
-The entry point and `web.config` are in `public/`; IIS must point its site document root there. The current MVC example keeps its included source files in `public/app/` because Classic ASP resolves static includes relative to the entry point without enabling parent paths. IIS request filtering denies direct requests to that directory. The rest of the proposed layout is not present yet. Storage and future application code need appropriate access controls.
+The entry point and `web.config` are in `public/`; IIS must point its site document root there. The current MVC example keeps its included source files in `public/app/` because Classic ASP resolves static includes relative to the entry point without enabling parent paths. IIS request filtering denies direct requests to that directory. Some root-level application directories now contain API drafts, but the proposed bootstrap, framework, storage, and tooling directories are not present. Storage and future application code need appropriate access controls.
 
 ## Asptisan CLI Direction
 
