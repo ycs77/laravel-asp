@@ -1,9 +1,9 @@
 <%@ Language="VBScript" %>
-<!--#include file="../framework/Support/Json.asp"-->
-<!--#include file="../framework/Http.asp"-->
-<!--#include file="../framework/Database.asp"-->
-<!--#include file="../framework/View.asp"-->
-<!--#include file="../framework/Routing.asp"-->
+<!--#include file="../framework/src/Support/Json.asp"-->
+<!--#include file="../framework/src/Http.asp"-->
+<!--#include file="../framework/src/Database.asp"-->
+<!--#include file="../framework/src/View.asp"-->
+<!--#include file="../framework/src/Routing.asp"-->
 <!--#include file="../app/Models/User.asp"-->
 <!--#include file="../app/Http/Controllers/WelcomeController.asp"-->
 <!--#include file="../app/Http/Controllers/UserController.asp"-->

@@ -132,6 +132,7 @@ database/
     Migrations/
     Seeders/
 framework/
+    src/
 public/
     index.asp
 resources/

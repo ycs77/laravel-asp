@@ -106,6 +106,12 @@ jobs:
           if ($response.Headers['X-App'] -ne 'Laravel ASP') {
             throw 'Expected the global middleware header.'
           }
+          if ($response.Headers['X-Powered-By'] -ne 'Laravel ASP') {
+            throw "Expected X-Powered-By: Laravel ASP, got '$($response.Headers['X-Powered-By'])'."
+          }
+          if ($response.Headers['X-Understanding'] -ne 'optional') {
+            throw 'Expected X-Understanding: optional.'
+          }
 
       - name: Verify web and API routes
         run: |

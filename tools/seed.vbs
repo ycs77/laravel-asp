@@ -21,7 +21,7 @@ connection.Open connectionString
 connection.Execute "CREATE TABLE users (id COUNTER PRIMARY KEY, name TEXT(60), email TEXT(120))"
 connection.Close
 
-LoadAsp fso.BuildPath(repository, "framework\Database.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Database.asp")
 LoadAsp fso.BuildPath(repository, "database\seeders\DatabaseSeeder.asp")
 Set DB = New DatabaseFacade
 DB.Configure connectionString

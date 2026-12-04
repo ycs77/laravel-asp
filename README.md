@@ -21,7 +21,7 @@ You'll need Windows with IIS, **Classic ASP**, the [IIS URL Rewrite module](http
 2. Create an IIS site whose physical path is this repository's `public` directory. Enable **32-Bit Applications** on its application pool and **Enable Parent Paths** in the site's ASP settings. Give the pool identity read access to the project directory and modify access to `database` so Jet can create its lock file. If editing in WSL, copy `app`, `framework`, `routes`, `resources`, `public`, and `database/laravel-asp.mdb` into the same Windows project directory.
 3. Start the site and visit `http://localhost:<port>/`, using the site's configured port.
 
-Application code stays in the root-level `app`, `routes`, and `resources` directories. The `public` directory contains only the front controller and IIS configuration. The `.mdb` file stays at `database/laravel-asp.mdb` outside the IIS document root. The included `web.config` routes requests through `index.asp`; parent-path includes require the IIS site setting above.
+Application code stays in the root-level `app`, `routes`, and `resources` directories; framework code lives in `framework/src`. The `public` directory contains only the front controller and IIS configuration. The `.mdb` file stays at `database/laravel-asp.mdb` outside the IIS document root. The included `web.config` routes requests through `index.asp`; parent-path includes require the IIS site setting above.
 
 ## MVC Example
 
