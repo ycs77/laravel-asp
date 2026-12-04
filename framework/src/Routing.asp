@@ -57,6 +57,19 @@ Class RouteRegistry
         route.AddMiddleware handler
     End Sub
 
+    Public Function All()
+        Dim entries(), i
+        If m_count = 0 Then
+            All = Array()
+            Exit Function
+        End If
+        ReDim entries(m_count - 1)
+        For i = 0 To m_count - 1
+            Set entries(i) = m_routes.Item(CStr(i))
+        Next
+        All = entries
+    End Function
+
     Private Sub Register(method, path, controller, action)
         Dim route
         Set route = New RouteEntry
