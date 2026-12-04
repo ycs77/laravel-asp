@@ -72,8 +72,8 @@ Class DatabaseQuery
         connection.Close
     End Function
 
-    Public Sub Insert(values)
-        Dim connection, recordset, column
+    Public Function Insert(values)
+        Dim connection, recordset, identityRow, column
         For Each column In values.Keys
             If Not DatabaseIdentifier(column) Then
                 Err.Raise vbObjectError + 111, "DB.Insert", "Invalid column name"
@@ -89,9 +89,12 @@ Class DatabaseQuery
             recordset.Fields(column).Value = values.Item(column)
         Next
         recordset.Update
+        Set identityRow = connection.Execute("SELECT @@IDENTITY")
+        Insert = CLng(identityRow.Fields(0).Value)
+        identityRow.Close
         recordset.Close
         connection.Close
-    End Sub
+    End Function
 End Class
 
 Function DatabaseIdentifier(name)

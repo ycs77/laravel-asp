@@ -1,5 +1,6 @@
 <%
 Class RouteEntry
+    Public Method
     Public Path
     Public Controller
     Public Action
@@ -20,8 +21,17 @@ Class RouteRegistry
     End Sub
 
     Public Sub MapGet(path, controller, action)
+        Register "GET", path, controller, action
+    End Sub
+
+    Public Sub MapPost(path, controller, action)
+        Register "POST", path, controller, action
+    End Sub
+
+    Private Sub Register(method, path, controller, action)
         Dim route
         Set route = New RouteEntry
+        route.Method = method
         route.Path = path
         Set route.Controller = controller
         route.Action = action
@@ -32,27 +42,28 @@ Class RouteRegistry
     Public Function Match(method, path)
         Dim i, j, route, expression, tokens, tokenExpression, matches, matched
         Set Match = Nothing
-        If method <> "GET" Then Exit Function
 
         Set tokenExpression = New RegExp
         tokenExpression.Global = True
         tokenExpression.Pattern = "\{([A-Za-z_][A-Za-z0-9_]*)\}"
         For i = 0 To m_count - 1
             Set route = m_routes.Item(CStr(i))
-            Set tokens = tokenExpression.Execute(route.Path)
-            Set expression = New RegExp
-            expression.IgnoreCase = True
-            expression.Pattern = "^" & tokenExpression.Replace(route.Path, "([0-9]+)") & "$"
-            If expression.Test(path) Then
-                Set matches = expression.Execute(path)
-                Set matched = New RouteEntry
-                Set matched.Controller = route.Controller
-                matched.Action = route.Action
-                For j = 0 To tokens.Count - 1
-                    matched.Parameters.Add tokens(j).SubMatches(0), matches(0).SubMatches(j)
-                Next
-                Set Match = matched
-                Exit Function
+            If route.Method = method Then
+                Set tokens = tokenExpression.Execute(route.Path)
+                Set expression = New RegExp
+                expression.IgnoreCase = True
+                expression.Pattern = "^" & tokenExpression.Replace(route.Path, "([0-9]+)") & "$"
+                If expression.Test(path) Then
+                    Set matches = expression.Execute(path)
+                    Set matched = New RouteEntry
+                    Set matched.Controller = route.Controller
+                    matched.Action = route.Action
+                    For j = 0 To tokens.Count - 1
+                        matched.Parameters.Add tokens(j).SubMatches(0), matches(0).SubMatches(j)
+                    Next
+                    Set Match = matched
+                    Exit Function
+                End If
             End If
         Next
     End Function
@@ -60,6 +71,10 @@ End Class
 
 Sub RouteGet(path, controller, action)
     Route.MapGet path, controller, action
+End Sub
+
+Sub RoutePost(path, controller, action)
+    Route.MapPost path, controller, action
 End Sub
 
 Class MiddlewareNext
