@@ -28,54 +28,8 @@ View.Configure fileSystem.GetAbsolutePathName(Server.MapPath(".") & "\..\resourc
 <!--#include file="../routes/web.asp"-->
 <!--#include file="../routes/api.asp"-->
 <%
-Dim requestPath, currentRequest, matched, kernel, chain, result, header, errorNumber, errorDescription
-requestPath = CStr(Request.QueryString("__path"))
-If Len(requestPath) = 0 Then requestPath = CStr(Request.ServerVariables("URL"))
-If requestPath = "/index.asp" Then requestPath = "/"
-
-Set currentRequest = New HttpRequest
-currentRequest.Method = CStr(Request.ServerVariables("REQUEST_METHOD"))
-currentRequest.Path = requestPath
-Set matched = Route.Match(currentRequest.Method, requestPath)
-
-If matched Is Nothing Then
-    Set result = HttpResponse.NotFound()
-Else
-    currentRequest.SetRouteParameters matched.Parameters
-    Set kernel = New HttpKernel
-    Set chain = New MiddlewareNext
-    chain.Configure kernel.MiddlewareFor(matched), 0, matched
-    On Error Resume Next
-    Set result = chain.Handle(currentRequest)
-    If Err.Number <> 0 Then
-        errorNumber = Err.Number
-        errorDescription = Left(Replace(Replace(Replace(Err.Description, ",", ";"), vbCr, " "), vbLf, " "), 30)
-        Err.Clear
-        Response.AppendToLog "ASP " & Hex(errorNumber) & " " & errorDescription
-        Err.Clear
-        If Left(requestPath, 5) = "/api/" Then
-            Set result = HttpResponse.JsonError(500, "Internal Server Error")
-        Else
-            Set result = New HttpResult
-            result.StatusCode = 500
-            result.Body = "Internal Server Error"
-        End If
-    End If
-    On Error GoTo 0
-End If
-
-Select Case result.StatusCode
-    Case 200: Response.Status = "200 OK"
-    Case 302: Response.Status = "302 Found"
-    Case 404: Response.Status = "404 Not Found"
-    Case 401: Response.Status = "401 Unauthorized"
-    Case 419: Response.Status = "419 Page Expired"
-    Case 422: Response.Status = "422 Unprocessable Entity"
-    Case Else: Response.Status = "500 Internal Server Error"
-End Select
-Response.ContentType = result.ContentType
-For Each header In result.Headers.Keys
-    Response.AddHeader header, result.Headers.Item(header)
-Next
-Response.Write result.Body
+Dim kernel, result
+Set kernel = New HttpKernel
+Set result = kernel.Handle(Route)
+result.Send
 %>
