@@ -1,0 +1,41 @@
+Option Explicit
+
+Dim fso, repository, databaseFile, connectionString
+Dim connection, DB, query, values, rows, row
+Set fso = CreateObject("Scripting.FileSystemObject")
+repository = fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))
+databaseFile = fso.BuildPath(repository, "database\laravel-asp.mdb")
+connectionString = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & databaseFile
+
+Set connection = CreateObject("ADODB.Connection")
+connection.Open connectionString
+connection.Execute "CREATE TABLE notes (id COUNTER PRIMARY KEY, title TEXT(60))"
+connection.Close
+
+LoadAsp fso.BuildPath(repository, "framework\Database.asp")
+Set DB = New DatabaseFacade
+DB.Configure connectionString
+Set query = DB.Table("notes")
+Set values = CreateObject("Scripting.Dictionary")
+values.Add "title", "Another table"
+query.Insert values
+
+rows = query.Fetch()
+If UBound(rows) <> 0 Then Err.Raise vbObjectError + 201, "database test", "Unexpected row count"
+If rows(0).Item("title") <> "Another table" Then
+    Err.Raise vbObjectError + 202, "database test", "Fetch returned the wrong data"
+End If
+Set row = query.Find(1)
+If row Is Nothing Then Err.Raise vbObjectError + 203, "database test", "Find returned no row"
+If row.Item("title") <> "Another table" Then
+    Err.Raise vbObjectError + 204, "database test", "Find returned the wrong data"
+End If
+WScript.Echo "Generic database query passed."
+
+Sub LoadAsp(filePath)
+    Dim stream, source
+    Set stream = fso.OpenTextFile(filePath, 1)
+    source = stream.ReadAll
+    stream.Close
+    ExecuteGlobal Replace(Replace(source, "<%", ""), "%>", "")
+End Sub

@@ -36,6 +36,11 @@ jobs:
           & "$env:windir\SysWOW64\cscript.exe" //nologo tools\seed.vbs
           if ($LASTEXITCODE -ne 0) { throw 'Database seeding failed.' }
 
+      - name: Exercise database with another table
+        run: |
+          & "$env:windir\SysWOW64\cscript.exe" //nologo tests\database.vbs
+          if ($LASTEXITCODE -ne 0) { throw 'Generic database query failed.' }
+
       - name: Configure loopback IIS site
         run: |
           Import-Module WebAdministration
