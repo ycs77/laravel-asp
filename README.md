@@ -41,7 +41,7 @@ I first learned to program with Classic ASP and VBScript. Back then, everything 
 
 ## Why ASP?
 
-Classic ASP keeps the platform choices refreshingly short: Windows, IIS, VBScript, and COM. Server-side includes assemble the application, ADO handles data access, and a 32-bit application pool makes compatibility a configuration choice. Supporting one operating system also keeps the portability story reassuringly short.
+Classic ASP (Active Server Pages) was introduced by Microsoft in 1996 as its first server-side scripting environment for dynamic web pages. IIS runs `.asp` files on Windows to generate those pages. ASP.NET succeeded it in 2002, but Classic ASP still runs in many long-lived enterprise systems.
 
 ## Getting Started
 
