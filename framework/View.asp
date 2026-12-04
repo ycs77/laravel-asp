@@ -81,7 +81,7 @@ Function RenderBlade(template, data)
     RenderBlade = output
 End Function
 
-Function RenderBladeVariables(line, data)
+Function RenderBladeVariables(ByVal line, data)
     Dim expression, matches, i, match, value
     Set expression = New RegExp
     expression.Global = True
