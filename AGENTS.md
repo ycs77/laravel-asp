@@ -5,7 +5,7 @@
 - Laravel ASP explores a Laravel-inspired microframework using Classic ASP and VBScript, not a complete Laravel port or an ASP.NET application.
 - Use VBScript for the framework core and IIS as the execution environment.
 - Full Eloquent, Livewire, and complete Laravel API coverage are outside the current scope.
-- The current implementation is intentionally limited to the root `index.asp` Hello World. Add framework code, tooling, CI, or deployment configuration only when requested.
+- The current implementation is intentionally limited to the root `index.asp` Hello World MVC example. Add further framework code, tooling, CI, or deployment configuration only when requested.
 - When planning framework features, deployment, or verification workflows, consult [PLANNING.md](PLANNING.md) for technical background, candidate designs, and constraints. Its proposals are not verified implementations.
 
 ## Implementation Principles

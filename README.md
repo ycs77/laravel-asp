@@ -8,9 +8,7 @@ Inspired by [Laravel COBOL](https://github.com/pihedy/laravel-cobol), Laravel AS
 
 ## Status
 
-Every framework starts somewhere. This one starts with `Hello World`.
-
-The project currently contains a single `public/index.asp` that writes a plain-text response. Routing, templates, database access, and command-line tools are on the roadmap.
+The first MVC example serves `Hello World` from a model, controller, and view through `public/index.asp`. Windows CI verified the response on IIS. See the [TODO](#todo) table for feature status.
 
 ## Getting Started
 
@@ -35,34 +33,26 @@ Windows containers require a compatible Windows host; a Docker setup is not avai
 
 ## Windows CI
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) runs on pushes and pull requests and can be started manually from the Actions tab. It sets up IIS with Classic ASP on Windows Server 2022 and checks that `/` returns HTTP 200, `text/plain`, and `Hello World`.
+The [Windows CI workflow](.github/workflows/windows-ci.yml) runs on pushes and pull requests and can be started manually from the Actions tab. It sets up IIS with Classic ASP on Windows Server 2022 and checks that `/` returns HTTP 200, `text/plain`, and `Hello World`. It also checks that MVC source files cannot be requested directly.
 
-The first run on GitHub Actions is pending.
+The MVC example passed the Windows CI check on GitHub Actions.
 
 ## TODO
 
-### Foundation
+| Laravel feature | Laravel ASP counterpart | Status |
+| --- | --- | --- |
+| Routing | Match and dispatch requests | In progress; only the root page is wired |
+| Controller | `WelcomeController` handles the root page | In progress; root example verified on IIS |
+| View | `welcome.asp` renders the response | In progress; root example verified on IIS |
+| Model | `WelcomeModel` supplies the greeting | In progress; root example verified on IIS |
+| Request / Response | Wrappers around ASP request and response objects | Deferred for now |
+| Middleware | Request processing pipeline | Deferred for now |
+| Blade | Template rendering beyond a static ASP include | Deferred for now |
+| Query Builder | Parameterized ADO queries | Deferred for now |
+| Artisan | `Asptisan` CLI through Windows Script Host | Deferred for now |
+| Example application | Todo CRUD example | Deferred for now |
 
-- [x] Document the project and local setup.
-- [x] Add a minimal `public/index.asp` Hello World.
-- [x] Verify HTTP 200 and the Hello World response on Windows IIS.
-- [x] Add a Windows CI workflow for the IIS smoke test.
-- [ ] Explore a Windows container workflow for development and deployment.
-
-### Framework
-
-- [ ] Define the directory structure and front controller.
-- [ ] Add routing and Request / Response wrappers.
-- [ ] Add controllers and middleware.
-- [ ] Build a small Blade-inspired template engine.
-- [ ] Explore an ADO query builder with parameterized queries.
-- [ ] Explore an Asptisan CLI built on Windows Script Host.
-- [ ] Build a Todo CRUD example.
-
-### Website and Documentation
-
-- [ ] Build a Laravel-inspired project website.
-- [ ] Document working examples as features become available.
+Windows container packaging and a project website are also deferred for now. Working examples and setup instructions will be documented as features are verified.
 
 ## Credits
 
