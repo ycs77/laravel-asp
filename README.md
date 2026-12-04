@@ -9,10 +9,13 @@ Build tomorrow's applications with yesterday's technology.</p>
   <a href="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml"><img src="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml/badge.svg?branch=main" alt="Windows CI"></a>
   <img src="https://img.shields.io/badge/Classic%20ASP-VBScript-D92D20?style=flat-square" alt="Classic ASP with VBScript">
   <img src="https://img.shields.io/badge/runtime-IIS-2F3A4A?style=flat-square" alt="Runs on IIS">
-  <img src="https://img.shields.io/badge/database-Access%20%2B%20Jet-8B5CF6?style=flat-square" alt="Access and Jet database">
+  <img src="https://img.shields.io/badge/AI--first-yes-ff2d20?style=flat-square" alt="AI-first">
+  <img src="https://img.shields.io/badge/understanding-optional-lightgrey?style=flat-square" alt="Understanding optional">
 </p>
 
 <p>
+  <a href="#about">About</a> ·
+  <a href="#why-laravel-asp">Why Laravel ASP?</a> ·
   <a href="#getting-started">Getting Started</a> ·
   <a href="#example">Example</a> ·
   <a href="#philosophy">Philosophy</a> ·
@@ -29,7 +32,13 @@ Build tomorrow's applications with yesterday's technology.</p>
 
 ---
 
-Laravel ASP brings Laravel-style MVC to Classic ASP and VBScript. It runs on IIS and includes routing, controllers, middleware, views, and an ADO data layer.
+## About
+
+Laravel ASP is a small Laravel-inspired MVC framework for Classic ASP and VBScript. It runs on IIS and includes routing, controllers, middleware, views, and an ADO data layer. The included `User` application demonstrates web pages, form submission, and a JSON API.
+
+## Why Laravel ASP?
+
+Classic ASP with VBScript was the first language the project's author learned to program in. Laravel ASP revisits that starting point with an AI-first development loop: agents write VBScript, and Windows CI checks it on real IIS. The running `User` example keeps the experiment concrete.
 
 ## Getting Started
 
@@ -65,6 +74,11 @@ Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, an
 
 Routes are defined in [`routes/web.asp`](routes/web.asp) and [`routes/api.asp`](routes/api.asp). The example uses a `User` model, Blade-inspired views, a session-backed CSRF token, and an Access database.
 
+```vbscript
+RouteGet "/users/{id}", webUsersHandler, "Show"
+RoutePost "/users", webUsersHandler, "Store"
+```
+
 ## Philosophy
 
 Laravel ASP keeps Laravel's familiar application structure while using the simplest approach that works in Classic ASP. Its API follows Laravel conventions where VBScript allows it.
@@ -93,7 +107,7 @@ Laravel ASP keeps Laravel's familiar application structure while using the simpl
 
 ## Acknowledgments
 
-Inspired by [Laravel](https://laravel.com/) and [Laravel COBOL](https://github.com/pihedy/laravel-cobol). Classic ASP with VBScript was the first language the project's author learned to program in.
+Inspired by [Laravel](https://laravel.com/) and [Laravel COBOL](https://github.com/pihedy/laravel-cobol).
 
 ---
 
