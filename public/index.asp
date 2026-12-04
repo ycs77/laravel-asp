@@ -22,28 +22,28 @@ View.Configure Server.MapPath("_app/resources/views")
 <!--#include file="_app/routes/web.asp"-->
 <!--#include file="_app/routes/api.asp"-->
 <%
-Dim path, httpRequest, matched, kernel, chain, result, header
-path = CStr(Request.QueryString("__path"))
-If Len(path) = 0 Then path = CStr(Request.ServerVariables("URL"))
-If path = "/index.asp" Then path = "/"
+Dim requestPath, currentRequest, matched, kernel, chain, result, header
+requestPath = CStr(Request.QueryString("__path"))
+If Len(requestPath) = 0 Then requestPath = CStr(Request.ServerVariables("URL"))
+If requestPath = "/index.asp" Then requestPath = "/"
 
-Set httpRequest = New HttpRequest
-httpRequest.Method = CStr(Request.ServerVariables("REQUEST_METHOD"))
-httpRequest.Path = path
-Set matched = Route.Match(httpRequest.Method, path)
+Set currentRequest = New HttpRequest
+currentRequest.Method = CStr(Request.ServerVariables("REQUEST_METHOD"))
+currentRequest.Path = requestPath
+Set matched = Route.Match(currentRequest.Method, requestPath)
 
 If matched Is Nothing Then
     Set result = HttpResponse.NotFound()
 Else
-    httpRequest.SetRouteParameters matched.Parameters
+    currentRequest.SetRouteParameters matched.Parameters
     Set kernel = New HttpKernel
     Set chain = New MiddlewareNext
     chain.Configure kernel.Middleware, 0, matched.Handler
     On Error Resume Next
-    Set result = chain.Handle(httpRequest)
+    Set result = chain.Handle(currentRequest)
     If Err.Number <> 0 Then
         Err.Clear
-        If Left(path, 5) = "/api/" Then
+        If Left(requestPath, 5) = "/api/" Then
             Set result = HttpResponse.JsonError(500, "Internal Server Error")
         Else
             Set result = New HttpResult
