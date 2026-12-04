@@ -11,12 +11,14 @@
 <!--#include file="_app/app/Http/Kernel.asp"-->
 <%
 Response.Buffer = True
-Dim Route, DB, View, HttpResponse
+Dim Route, DB, View, HttpResponse, fileSystem, databasePath
 Set Route = New RouteRegistry
 Set DB = New DatabaseFacade
 Set View = New ViewFactory
 Set HttpResponse = New HttpResponseFactory
-DB.Configure "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & Server.MapPath("_app/database/data/laravel-asp.mdb")
+Set fileSystem = CreateObject("Scripting.FileSystemObject")
+databasePath = fileSystem.GetAbsolutePathName(Server.MapPath(".") & "\..\database\data\laravel-asp.mdb")
+DB.Configure "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & databasePath
 View.Configure Server.MapPath("_app/resources/views")
 %>
 <!--#include file="_app/routes/web.asp"-->

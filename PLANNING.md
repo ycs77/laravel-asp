@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation uses `public/index.asp` as a front controller, root-level application files for GET web and API routes, a small Blade-inspired renderer, and ADO/Jet database access. A 32-bit Windows Script Host command creates and seeds the local Access database; `tools/build.ps1` copies the application into a hidden directory beneath `public/` for IIS static includes. Windows CI verifies the HTTP behavior on IIS. The remaining candidate designs below are not implemented unless stated otherwise. The README contains the user-facing roadmap.
+The current implementation uses `public/index.asp` as a front controller, root-level application files for GET web and API routes, a small Blade-inspired renderer, and ADO/Jet database access. A 32-bit Windows Script Host command creates and seeds the local Access database; `tools/build.ps1` copies code and views into a hidden directory beneath `public/` for IIS static includes, leaving the database outside the document root. Windows CI verifies the HTTP behavior on IIS. The remaining candidate designs below are not implemented unless stated otherwise. The README contains the user-facing roadmap.
 
 ## Classic ASP Background
 
@@ -145,7 +145,7 @@ asptisan.bat
 asptisan.vbs
 ```
 
-The entry point and `web.config` are in `public/`; IIS must point its site document root there. The build command copies root-level application and framework code into `public/_app/` so static includes work without enabling parent paths. IIS request filtering denies direct requests to `_app`. The `.mdb` file is generated under `database/data/`, copied into the hidden package, and needs modify permission for the 32-bit IIS application pool to create a Jet lock file. Storage and future application code need appropriate access controls.
+The entry point and `web.config` are in `public/`; IIS must point its site document root there. The build command copies root-level application and framework code into `public/_app/` so static includes work without enabling parent paths. IIS request filtering denies direct requests to `_app`. The `.mdb` file remains under the sibling `database/data/` directory outside the document root and needs modify permission for the 32-bit IIS application pool to create a Jet lock file. Builds do not replace database contents. Storage and future application code need appropriate access controls.
 
 ## Asptisan CLI Direction
 

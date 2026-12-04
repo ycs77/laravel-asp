@@ -7,11 +7,11 @@ if (Test-Path -LiteralPath $destination) {
 }
 New-Item -ItemType Directory -Path $destination | Out-Null
 
-foreach ($directory in @('app', 'framework', 'routes', 'resources', 'database')) {
+foreach ($directory in @('app', 'framework', 'routes', 'resources')) {
     Copy-Item -LiteralPath (Join-Path $repository $directory) -Destination $destination -Recurse
 }
 
-$database = Join-Path $destination 'database\data\laravel-asp.mdb'
+$database = Join-Path $repository 'database\data\laravel-asp.mdb'
 if (-not (Test-Path -LiteralPath $database)) {
     throw 'Run the Seeder before building: the Access database is missing.'
 }

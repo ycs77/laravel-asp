@@ -24,10 +24,10 @@ You'll need Windows with IIS, **Classic ASP**, the [IIS URL Rewrite module](http
    .\tools\build.ps1
    ```
 
-3. Create an IIS site whose physical path is this repository's `public` directory. Enable **32-Bit Applications** on its application pool. Give the pool identity read access to `public` and modify access to `public\_app\database\data` so Jet can create its lock file. If editing in WSL, copy the built `public` directory to a local Windows path first.
+3. Create an IIS site whose physical path is this repository's `public` directory. Enable **32-Bit Applications** on its application pool. Give the pool identity read access to `public` and modify access to the sibling `database\data` directory so Jet can create its lock file. If editing in WSL, copy both the built `public` directory and `database\data` into the same Windows project directory.
 4. Start the site and visit `http://localhost:<port>/`, using the site's configured port.
 
-`build.ps1` copies application and framework files into the generated `public/_app` directory. Run it again after changing those files. The included `web.config` routes requests through `index.asp` and blocks direct HTTP access to `_app`.
+`build.ps1` copies application and framework files into the generated `public/_app` directory. Run it again after changing those files. The `.mdb` file remains outside the IIS document root and is not replaced by a build. The included `web.config` routes requests through `index.asp` and blocks direct HTTP access to `_app`.
 
 ## MVC Example
 
