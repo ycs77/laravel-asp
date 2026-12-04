@@ -40,7 +40,7 @@ Else
     currentRequest.SetRouteParameters matched.Parameters
     Set kernel = New HttpKernel
     Set chain = New MiddlewareNext
-    chain.Configure kernel.Middleware, 0, matched.Handler
+    chain.Configure kernel.Middleware, 0, matched
     On Error Resume Next
     Set result = chain.Handle(currentRequest)
     If Err.Number <> 0 Then

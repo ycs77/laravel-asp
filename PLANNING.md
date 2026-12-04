@@ -62,19 +62,19 @@ The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` fi
 
 | Area | Application call | Current behavior |
 | --- | --- | --- |
-| Routing | `RouteGet "/users/{id}", "UserController@Show"` | Match GET paths and pass numeric `{id}` to the action request |
-| API routing | `RouteGet "/api/users/{id}", "ApiUserController@Show"` | Register API paths with an explicit `/api` prefix |
+| Routing | `RouteGet "/users/{id}", webUsersHandler, "Show"` | Match GET paths and pass numeric route parameters to a controller object |
+| API routing | `RouteGet "/api/users/{id}", apiUsersHandler, "Show"` | Register API paths with an explicit `/api` prefix |
 | Controller | `Set Show = View.Render("users.show", data)` | Receive a request and return a renderable result |
 | API controller | `Set Show = HttpResponse.Json(user)` | Return a JSON response with the correct content type and status |
-| Kernel | `Middleware = Array("AddAppHeader")` | Register global middleware in order |
+| Kernel | `Middleware = Array(appHeader)` | Register global middleware objects in order |
 | Middleware | `Set response = nextHandler.Handle(request)` | Pass control through an object because VBScript has no closures |
 | View | `View.Render("users.show", data)` | Resolve a named view and pass a dictionary of variables |
 | Blade | `{{ user.Name }}` and `@foreach (users as user)` | Escape HTML output and iterate over a collection |
 | Model | `Set user = model.Find(id)` | Expose a Laravel-like model call through an instance |
 | Seeder | `Set seeder = New DatabaseSeeder`, then `seeder.Run` | Insert example users from a CLI-safe entry point |
-| DB | `Set query = DB.Table("users")` | Query the Jet `users` table with `Fetch`, `Find`, and `Insert` |
+| DB | `Set query = DB.Table("users")` | Query a table with numeric `id` through `Fetch`, `Find`, and `Insert` |
 
-VBScript cannot call static model methods such as `User::find`; the application uses `Set model = New User` before `model.Find(id)`. VBScript reserves `Get`, so route registration uses `RouteGet` and collection queries use `Fetch`. `Fetch` returns an array of row dictionaries, while `Find` returns one dictionary with `id`, `name`, and `email`. `Insert` accepts a `Scripting.Dictionary` of column names and values. ADO commands parameterize `Find` and `Insert`; the supported table is currently limited to `users`.
+VBScript cannot call static model methods such as `User::find`; the application uses `Set model = New User` before `model.Find(id)`. VBScript reserves `Get`, so route registration uses `RouteGet` and collection queries use `Fetch`. A route stores a controller object and action name; the controller's `Handle` method selects the action. `Fetch` returns an array of dictionaries built from ADO fields, while `Find` returns one dictionary or `Nothing`. The query methods assume a numeric `id` column. `Find` uses an ADO parameter; `Insert` loops over a dictionary's columns and writes their values through an updatable ADO recordset. Table and column names use a small identifier check because SQL identifiers cannot be parameterized; Jet enforces the remaining field constraints.
 
 The API route file spells out `/api` because no route-group or automatic prefix mechanism exists yet. `ApiUserController` avoids a VBScript class-name collision with the web `UserController`; `HttpResponse.Json` avoids colliding with Classic ASP's built-in `Response` object. The JSON layer supports the current row dictionaries and arrays. Invalid numeric routes do not match; missing user records return 404.
 

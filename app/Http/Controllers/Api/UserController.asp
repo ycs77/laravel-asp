@@ -1,6 +1,14 @@
 <%
 ' VBScript has no namespaces, so the class name includes its API context.
 Class ApiUserController
+    Public Function Handle(action, request)
+        Select Case action
+            Case "Index": Set Handle = Index(request)
+            Case "Show": Set Handle = Show(request)
+            Case Else: Err.Raise vbObjectError + 102, "ApiUserController", "Unknown action"
+        End Select
+    End Function
+
     Public Function Index(request)
         Dim model, users
         Set model = New User

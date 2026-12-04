@@ -1,5 +1,7 @@
 <%
 ' The /api prefix is explicit until route groups exist.
-RouteGet "/api/users", "ApiUserController@Index"
-RouteGet "/api/users/{id}", "ApiUserController@Show"
+Dim apiUsersHandler
+Set apiUsersHandler = New ApiUserController
+RouteGet "/api/users", apiUsersHandler, "Index"
+RouteGet "/api/users/{id}", apiUsersHandler, "Show"
 %>

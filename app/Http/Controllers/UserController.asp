@@ -1,5 +1,13 @@
 <%
 Class UserController
+    Public Function Handle(action, request)
+        Select Case action
+            Case "Index": Set Handle = Index(request)
+            Case "Show": Set Handle = Show(request)
+            Case Else: Err.Raise vbObjectError + 102, "UserController", "Unknown action"
+        End Select
+    End Function
+
     Public Function Index(request)
         Dim model, users, data
         Set model = New User

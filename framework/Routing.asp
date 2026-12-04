@@ -1,6 +1,8 @@
 <%
 Class RouteEntry
-    Public Handler
+    Public Path
+    Public Controller
+    Public Action
     Public Parameters
 
     Private Sub Class_Initialize()
@@ -17,32 +19,38 @@ Class RouteRegistry
         m_count = 0
     End Sub
 
-    Public Sub MapGet(path, handler)
+    Public Sub MapGet(path, controller, action)
         Dim route
-        Set route = CreateObject("Scripting.Dictionary")
-        route.Add "path", path
-        route.Add "handler", handler
+        Set route = New RouteEntry
+        route.Path = path
+        Set route.Controller = controller
+        route.Action = action
         m_routes.Add CStr(m_count), route
         m_count = m_count + 1
     End Sub
 
     Public Function Match(method, path)
-        Dim i, route, expression, matches, matched
+        Dim i, j, route, expression, tokens, tokenExpression, matches, matched
         Set Match = Nothing
         If method <> "GET" Then Exit Function
 
+        Set tokenExpression = New RegExp
+        tokenExpression.Global = True
+        tokenExpression.Pattern = "\{([A-Za-z_][A-Za-z0-9_]*)\}"
         For i = 0 To m_count - 1
             Set route = m_routes.Item(CStr(i))
+            Set tokens = tokenExpression.Execute(route.Path)
             Set expression = New RegExp
             expression.IgnoreCase = True
-            expression.Pattern = "^" & Replace(route.Item("path"), "{id}", "([0-9]+)") & "$"
+            expression.Pattern = "^" & tokenExpression.Replace(route.Path, "([0-9]+)") & "$"
             If expression.Test(path) Then
                 Set matches = expression.Execute(path)
                 Set matched = New RouteEntry
-                matched.Handler = route.Item("handler")
-                If matches(0).SubMatches.Count > 0 Then
-                    matched.Parameters.Add "id", matches(0).SubMatches(0)
-                End If
+                Set matched.Controller = route.Controller
+                matched.Action = route.Action
+                For j = 0 To tokens.Count - 1
+                    matched.Parameters.Add tokens(j).SubMatches(0), matches(0).SubMatches(j)
+                Next
                 Set Match = matched
                 Exit Function
             End If
@@ -50,58 +58,32 @@ Class RouteRegistry
     End Function
 End Class
 
-Sub RouteGet(path, handler)
-    Route.MapGet path, handler
+Sub RouteGet(path, controller, action)
+    Route.MapGet path, controller, action
 End Sub
 
-Function DispatchHandler(handler, request)
-    Dim controller
-    Select Case handler
-        Case "WelcomeController@Index"
-            Set controller = New WelcomeController
-            Set DispatchHandler = controller.Index(request)
-        Case "UserController@Index"
-            Set controller = New UserController
-            Set DispatchHandler = controller.Index(request)
-        Case "UserController@Show"
-            Set controller = New UserController
-            Set DispatchHandler = controller.Show(request)
-        Case "ApiUserController@Index"
-            Set controller = New ApiUserController
-            Set DispatchHandler = controller.Index(request)
-        Case "ApiUserController@Show"
-            Set controller = New ApiUserController
-            Set DispatchHandler = controller.Show(request)
-        Case Else
-            Err.Raise vbObjectError + 102, "DispatchHandler", "Unknown route handler"
-    End Select
-End Function
-
 Class MiddlewareNext
-    Private m_names
+    Private m_middleware
     Private m_position
-    Private m_handler
+    Private m_route
 
-    Public Sub Configure(names, position, handler)
-        m_names = names
+    Public Sub Configure(middleware, position, route)
+        m_middleware = middleware
         m_position = position
-        m_handler = handler
+        Set m_route = route
     End Sub
 
     Public Function Handle(request)
         Dim nextHandler, middleware
-        If m_position > UBound(m_names) Then
-            Set Handle = DispatchHandler(m_handler, request)
+        If m_position > UBound(m_middleware) Then
+            Set Handle = m_route.Controller.Handle(m_route.Action, request)
             Exit Function
         End If
 
-        Select Case m_names(m_position)
-            Case "AddAppHeader": Set middleware = New AddAppHeader
-            Case Else: Err.Raise vbObjectError + 103, "MiddlewareNext", "Unknown middleware"
-        End Select
+        Set middleware = m_middleware(m_position)
 
         Set nextHandler = New MiddlewareNext
-        nextHandler.Configure m_names, m_position + 1, m_handler
+        nextHandler.Configure m_middleware, m_position + 1, m_route
         Set Handle = middleware.Handle(request, nextHandler)
     End Function
 End Class

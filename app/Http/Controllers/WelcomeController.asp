@@ -1,5 +1,10 @@
 <%
 Class WelcomeController
+    Public Function Handle(action, request)
+        If action <> "Index" Then Err.Raise vbObjectError + 102, "WelcomeController", "Unknown action"
+        Set Handle = Index(request)
+    End Function
+
     Public Function Index(request)
         Dim model, userRow, data
         Set model = New User

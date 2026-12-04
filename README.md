@@ -37,6 +37,8 @@ The sample application serves these GET routes:
 
 Routes live in [`routes/web.asp`](routes/web.asp) and [`routes/api.asp`](routes/api.asp). Controllers in [`app/Http/Controllers`](app/Http/Controllers) call the [`User` model](app/Models/User.asp), which reads records through the ADO-backed `DB.Table("users")` API. The [HTTP kernel](app/Http/Kernel.asp) runs global middleware before a controller. Web controllers return named views from [`resources/views`](resources/views); API controllers return JSON responses.
 
+Routes pass controller objects and action names, such as `RouteGet "/users/{id}", webUsersHandler, "Show"`. The database layer reads table fields into dictionaries and inserts dictionary values through ADO; the example model chooses the `users` table.
+
 The view renderer currently supports HTML-escaped `{{ user.Name }}` values and one-level `@foreach (users as user)` loops. The database example uses a local Access/Jet `.mdb` file seeded with two users. This is a focused subset of Laravel's conventions rather than a full Laravel API.
 
 ## Philosophy

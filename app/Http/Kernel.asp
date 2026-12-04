@@ -1,7 +1,9 @@
 <%
 Class HttpKernel
     Public Property Get Middleware()
-        Middleware = Array("AddAppHeader")
+        Dim appHeader
+        Set appHeader = New AddAppHeader
+        Middleware = Array(appHeader)
     End Property
 End Class
 %>
