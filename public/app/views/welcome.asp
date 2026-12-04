@@ -1,1 +1,1 @@
-<% Response.Write viewMessage %>
+<% Response.Write "Welcome, " & viewUser.Name & " (" & viewUser.Email & ")" %>

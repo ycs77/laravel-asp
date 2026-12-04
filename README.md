@@ -1,64 +1,75 @@
 # Laravel ASP
 
-> Build tomorrow's applications with yesterday's technology.
+### The web framework for timeless applications.
 
-Laravel-inspired web development, powered by Classic ASP and VBScript.
+Build tomorrow's applications with yesterday's technology.
 
-Inspired by [Laravel COBOL](https://github.com/pihedy/laravel-cobol), Laravel ASP brings a familiar approach to a different era of web development. Classic ASP with VBScript was the first language Lucas, the project's author, learned to program in. This project is a return to where it all started.
+[![Windows CI](https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml)
 
-## Status
-
-The first MVC example serves `Hello World` from a model, controller, and view through `public/index.asp`. Windows CI verified the response on IIS. See the [TODO](#todo) table for feature status.
+Laravel ASP brings familiar Laravel conventions to Classic ASP and VBScript. It is an early, working MVC experiment for IIS, built one feature at a time.
 
 ## Getting Started
 
-You'll need Windows with IIS and the Classic ASP feature enabled. This is Classic ASP, not ASP.NET.
+Laravel ASP requires Windows with IIS and the **ASP** feature enabled under **Application Development Features**. It runs on Classic ASP, not ASP.NET.
 
-1. Enable IIS and its **ASP** feature under **Application Development Features** in Windows Features.
-2. Create a test site in IIS and point its physical path to this repository's `public` folder, which contains `index.asp` and `web.config`. If you're working in WSL, copy the `public` folder to a local Windows folder first.
-3. Give the site's application pool identity read access to that folder.
-4. Start the site and visit `http://localhost:<port>/`, using the port configured for your site. The included `web.config` sets `index.asp` as the default document.
+1. Clone this repository and enable IIS with Classic ASP.
+2. Create an IIS site whose physical path is the repository's `public` directory. If you edit in WSL, copy the entire `public` directory to a local Windows path and point IIS there.
+3. Give the site's application pool identity read access to that directory.
+4. Open `http://localhost:<port>/`, using the port configured for the site.
 
-Expected response:
+The welcome page responds with:
 
 ```text
-Hello World
+Welcome, Ada Lovelace (ada@example.test)
 ```
 
-Serve the file through IIS; opening it directly or using a static file server won't execute ASP.
+The included `web.config` selects `index.asp` as the default document and blocks direct requests to the MVC source files. If `/index.asp` works but `/` returns HTTP 403.14, check that `web.config` is in the site's physical root.
 
-If `/index.asp` works but `/` returns HTTP 403.14, make sure the included `web.config` is in the site's physical root. Directory browsing is not required.
+## MVC Example
 
-Windows containers require a compatible Windows host; a Docker setup is not available yet.
+The current request path is deliberately small:
 
-## Windows CI
+```text
+GET /
+  -> public/index.asp
+  -> WelcomeController.Index
+  -> User
+  -> welcome.asp
+```
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) runs on pushes and pull requests and can be started manually from the Actions tab. It sets up IIS with Classic ASP on Windows Server 2022 and checks that `/` returns HTTP 200, `text/plain`, and `Hello World`. It also checks that MVC source files cannot be requested directly.
+[`User`](public/app/models/user.asp) is a fixed in-memory example with a name and email. [`WelcomeController`](public/app/controllers/welcome.asp) returns that object to the entry point, which makes it available to the [`welcome` view](public/app/views/welcome.asp). There is no database connection, general router, or template engine yet.
 
-The MVC example passed the Windows CI check on GitHub Actions.
+The site document root is `public/`. Classic ASP includes the MVC files from `public/app/`; IIS request filtering prevents those files from being fetched directly.
 
-## TODO
+## Philosophy
+
+Laravel ASP keeps the conventions that make a web application easy to navigate while working within the capabilities of VBScript and IIS. Application-facing names should feel familiar to Laravel developers where the language permits it. Each feature starts with a concrete use case, a small implementation, and an HTTP check against real IIS.
+
+The project favors clear, working behavior over a broad API surface. Its roadmap describes direction, while the code and CI define what is available today.
+
+## Roadmap
 
 | Laravel feature | Laravel ASP counterpart | Status |
 | --- | --- | --- |
-| Routing | Match and dispatch requests | In progress; only the root page is wired |
-| Controller | `WelcomeController` handles the root page | In progress; root example verified on IIS |
-| View | `welcome.asp` renders the response | In progress; root example verified on IIS |
-| Model | `WelcomeModel` supplies the greeting | In progress; root example verified on IIS |
+| Routing | Request matching and dispatch | In progress; only `/` is wired |
+| Controller | `WelcomeController` handles the welcome page | In progress; root example works |
+| View | `welcome.asp` renders the response | In progress; static ASP include works |
+| Model | `User` provides fixed example data | In progress; no database yet |
 | Request / Response | Wrappers around ASP request and response objects | Deferred for now |
 | Middleware | Request processing pipeline | Deferred for now |
-| Blade | Template rendering beyond a static ASP include | Deferred for now |
+| Blade | Template rendering beyond an ASP include | Deferred for now |
 | Query Builder | Parameterized ADO queries | Deferred for now |
 | Artisan | `Asptisan` CLI through Windows Script Host | Deferred for now |
 | Example application | Todo CRUD example | Deferred for now |
 
-Windows container packaging and a project website are also deferred for now. Working examples and setup instructions will be documented as features are verified.
+Windows container packaging and a project website are also deferred for now.
 
-## Credits
+## Verification
 
-- [Laravel](https://laravel.com/) — for the framework conventions and developer experience that inspired this project.
-- [Laravel COBOL](https://github.com/pihedy/laravel-cobol) by [pihedy](https://github.com/pihedy) — for the inspiration to bring Laravel to another language.
+[Windows CI](.github/workflows/windows-ci.yml) installs IIS with Classic ASP on a GitHub-hosted Windows Server 2022 runner. On each push and pull request, it checks the welcome response over HTTP and verifies that direct requests to the MVC source files return HTTP 404.
 
----
+## Acknowledgments
 
-An independent project. Not affiliated with or endorsed by Laravel.
+Laravel ASP is inspired by [Laravel](https://laravel.com/) and [Laravel COBOL](https://github.com/pihedy/laravel-cobol). Classic ASP with VBScript was the first language the project's author learned to program in.
+
+Laravel ASP is an independent project and is not affiliated with or endorsed by Laravel.

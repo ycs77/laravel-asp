@@ -54,14 +54,15 @@ jobs:
           if ($contentType -notmatch '^text/plain(?:\s*;|$)') {
             throw "Expected text/plain, got '$contentType'."
           }
-          if ($response.Content.TrimEnd([char[]]"`r`n") -cne 'Hello World') {
-            throw 'Expected the Classic ASP page to return Hello World.'
+          if ($response.Content.TrimEnd([char[]]"`r`n") -cne 'Welcome, Ada Lovelace (ada@example.test)') {
+            throw 'Expected the MVC view to render the mock user.'
           }
 
       - name: Verify MVC source is not directly accessible
         run: |
           foreach ($path in @('models', 'controllers', 'views')) {
-            $uri = "http://127.0.0.1:8080/app/$path/welcome.asp"
+            $file = if ($path -eq 'models') { 'user.asp' } else { 'welcome.asp' }
+            $uri = "http://127.0.0.1:8080/app/$path/$file"
             try {
               Invoke-WebRequest -UseBasicParsing -Uri $uri -TimeoutSec 30 -ErrorAction Stop | Out-Null
               throw "Expected HTTP 404 for $uri."

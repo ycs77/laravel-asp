@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation is a root-page Hello World MVC example under `public/`, with `public/index.asp` as its entry point. Windows CI verified this example on IIS. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing TODO list.
+The current implementation is a root welcome page under `public/`, with `public/index.asp` as its entry point. `WelcomeController` passes a fixed-data `User` object to an ASP view; there is no database connection. The previous Hello World MVC example passed Windows CI, and the User-based version awaits its CI run. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing roadmap.
 
 ## Classic ASP Background
 
@@ -94,7 +94,7 @@ These are design options, not an implementation checklist. Select only what a co
 
 ### Possible Directory Layout
 
-If the framework grows beyond Hello World, a Laravel-inspired layout could be:
+As the framework grows beyond the current example, a Laravel-inspired layout could be:
 
 ```text
 app/

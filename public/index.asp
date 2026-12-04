@@ -1,10 +1,10 @@
 <%@ Language="VBScript" %>
-<!--#include file="app/models/welcome.asp"-->
+<!--#include file="app/models/user.asp"-->
 <!--#include file="app/controllers/welcome.asp"-->
 <%
-Dim controller, viewMessage
+Dim controller, viewUser
 Set controller = New WelcomeController
-viewMessage = controller.Index()
+Set viewUser = controller.Index()
 
 Response.ContentType = "text/plain"
 %>

@@ -1,9 +1,9 @@
 <%
 Class WelcomeController
     Public Function Index()
-        Dim model
-        Set model = New WelcomeModel
-        Index = model.Message()
+        Dim user
+        Set user = New User
+        Set Index = user
     End Function
 End Class
 %>
