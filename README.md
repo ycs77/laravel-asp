@@ -49,24 +49,20 @@ The project favors clear, working behavior over a broad API surface. Its roadmap
 
 ## Roadmap
 
-| Laravel feature | Laravel ASP counterpart | Status |
-| --- | --- | --- |
-| Routing | Request matching and dispatch | In progress; only `/` is wired |
-| Controller | `WelcomeController` handles the welcome page | In progress; root example works |
-| View | `welcome.asp` renders the response | In progress; static ASP include works |
-| Model | `User` provides fixed example data | In progress; no database yet |
-| Request / Response | Wrappers around ASP request and response objects | Deferred for now |
-| Middleware | Request processing pipeline | Deferred for now |
-| Blade | Template rendering beyond an ASP include | Deferred for now |
-| Query Builder | Parameterized ADO queries | Deferred for now |
-| Artisan | `Asptisan` CLI through Windows Script Host | Deferred for now |
-| Example application | Todo CRUD example | Deferred for now |
-
-Windows container packaging and a project website are also deferred for now.
-
-## Verification
-
-[Windows CI](.github/workflows/windows-ci.yml) installs IIS with Classic ASP on a GitHub-hosted Windows Server 2022 runner. On each push and pull request, it checks the welcome response over HTTP and verifies that direct requests to the MVC source files return HTTP 404.
+| Feature | Status |
+| --- | --- |
+| Routing (`/` only) | 🚧 In progress |
+| Controller (welcome page) | 🚧 In progress |
+| View (ASP include) | 🚧 In progress |
+| User model (fixed data) | 🚧 In progress |
+| Request / Response wrappers | ⏸️ Deferred |
+| Middleware | ⏸️ Deferred |
+| Blade-inspired templates | ⏸️ Deferred |
+| ADO query builder | ⏸️ Deferred |
+| Asptisan CLI | ⏸️ Deferred |
+| Todo CRUD example | ⏸️ Deferred |
+| Windows container packaging | ⏸️ Deferred |
+| Project website | ⏸️ Deferred |
 
 ## Acknowledgments
 
