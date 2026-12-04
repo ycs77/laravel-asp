@@ -28,6 +28,15 @@ jobs:
             throw 'IIS and Classic ASP must be available without restarting the runner.'
           }
 
+      - name: Install IIS URL Rewrite
+        run: choco install urlrewrite -y --no-progress
+
+      - name: Seed and build application
+        run: |
+          & "$env:windir\SysWOW64\cscript.exe" //nologo tools\seed.vbs
+          if ($LASTEXITCODE -ne 0) { throw 'Database seeding failed.' }
+          & .\tools\build.ps1
+
       - name: Configure loopback IIS site
         run: |
           Import-Module WebAdministration
@@ -40,8 +49,12 @@ jobs:
           }
 
           Start-Service W3SVC
+          Set-ItemProperty IIS:\AppPools\DefaultAppPool -Name enable32BitAppOnWin64 -Value $true
           New-Website -Name 'Laravel ASP CI' -IPAddress '127.0.0.1' -Port 8080 `
             -PhysicalPath $siteRoot -ApplicationPool 'DefaultAppPool'
+          $databaseDirectory = Join-Path $siteRoot '_app\database\data'
+          icacls.exe $databaseDirectory /grant 'IIS AppPool\DefaultAppPool:(OI)(CI)(M)'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not grant database write access.' }
 
       - name: Verify the Classic ASP response
         run: |
@@ -51,24 +64,30 @@ jobs:
             throw "Expected HTTP 200, got $($response.StatusCode)."
           }
           $contentType = $response.Headers['Content-Type']
-          if ($contentType -notmatch '^text/plain(?:\s*;|$)') {
-            throw "Expected text/plain, got '$contentType'."
+          if ($contentType -notmatch '^text/html(?:\s*;|$)') {
+            throw "Expected text/html, got '$contentType'."
           }
-          if ($response.Content.TrimEnd([char[]]"`r`n") -cne 'Welcome, Ada Lovelace (ada@example.test)') {
-            throw 'Expected the MVC view to render the mock user.'
+          if ($response.Content -notmatch 'Hello, Ada Lovelace\.') {
+            throw 'Expected the Blade welcome view to render the seeded user.'
+          }
+          if ($response.Headers['X-App'] -ne 'Laravel ASP') {
+            throw 'Expected the global middleware header.'
           }
 
-      - name: Verify MVC source is not directly accessible
+      - name: Verify web and API routes
         run: |
-          foreach ($path in @('models', 'controllers', 'views')) {
-            $file = if ($path -eq 'models') { 'user.asp' } else { 'welcome.asp' }
-            $uri = "http://127.0.0.1:8080/app/$path/$file"
-            try {
-              Invoke-WebRequest -UseBasicParsing -Uri $uri -TimeoutSec 30 -ErrorAction Stop | Out-Null
-              throw "Expected HTTP 404 for $uri."
-            } catch [System.Net.WebException] {
-              if ([int]$_.Exception.Response.StatusCode -ne 404) {
-                throw "Expected HTTP 404 for $uri, got $([int]$_.Exception.Response.StatusCode)."
-              }
-            }
+          $users = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/users'
+          if ($users.Content -notmatch 'Ada Lovelace') { throw 'User list did not render.' }
+          $user = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/users/1'
+          if ($user.Content -notmatch 'ada@example.test') { throw 'User detail did not render.' }
+          $apiUsers = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/users'
+          if ($apiUsers.Headers['Content-Type'] -notmatch '^application/json') { throw 'Expected JSON content type.' }
+          if ((ConvertFrom-Json $apiUsers.Content)[0].name -ne 'Ada Lovelace') { throw 'API list did not return the seeded user.' }
+          $apiUser = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/users/1'
+          if ((ConvertFrom-Json $apiUser.Content).email -ne 'ada@example.test') { throw 'API detail did not return the seeded user.' }
+
+          foreach ($path in @('/users/2', '/api/users/2', '/missing', '/_app/app/Models/User.asp')) {
+            $uri = "http://127.0.0.1:8080$path"
+            $status = & curl.exe -s -o NUL -w '%{http_code}' $uri
+            if ($status -ne '404') { throw "Expected HTTP 404 for $uri, got $status." }
           }

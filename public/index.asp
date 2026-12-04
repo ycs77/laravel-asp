@@ -1,11 +1,67 @@
 <%@ Language="VBScript" %>
-<!--#include file="app/models/user.asp"-->
-<!--#include file="app/controllers/welcome.asp"-->
+<!--#include file="_app/framework/Http.asp"-->
+<!--#include file="_app/framework/Database.asp"-->
+<!--#include file="_app/framework/View.asp"-->
+<!--#include file="_app/framework/Routing.asp"-->
+<!--#include file="_app/app/Models/User.asp"-->
+<!--#include file="_app/app/Http/Controllers/WelcomeController.asp"-->
+<!--#include file="_app/app/Http/Controllers/UserController.asp"-->
+<!--#include file="_app/app/Http/Controllers/Api/UserController.asp"-->
+<!--#include file="_app/app/Http/Middleware/AddAppHeader.asp"-->
+<!--#include file="_app/app/Http/Kernel.asp"-->
 <%
-Dim controller, viewUser
-Set controller = New WelcomeController
-Set viewUser = controller.Index()
-
-Response.ContentType = "text/plain"
+Response.Buffer = True
+Dim Route, DB, View, HttpResponse
+Set Route = New RouteRegistry
+Set DB = New DatabaseFacade
+Set View = New ViewFactory
+Set HttpResponse = New HttpResponseFactory
+DB.Configure "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & Server.MapPath("_app/database/data/laravel-asp.mdb")
+View.Configure Server.MapPath("_app/resources/views")
 %>
-<!--#include file="app/views/welcome.asp"-->
+<!--#include file="_app/routes/web.asp"-->
+<!--#include file="_app/routes/api.asp"-->
+<%
+Dim path, httpRequest, matched, kernel, chain, result, header
+path = CStr(Request.QueryString("__path"))
+If Len(path) = 0 Then path = CStr(Request.ServerVariables("URL"))
+If path = "/index.asp" Then path = "/"
+
+Set httpRequest = New HttpRequest
+httpRequest.Method = CStr(Request.ServerVariables("REQUEST_METHOD"))
+httpRequest.Path = path
+Set matched = Route.Match(httpRequest.Method, path)
+
+If matched Is Nothing Then
+    Set result = HttpResponse.NotFound()
+Else
+    httpRequest.SetRouteParameters matched.Parameters
+    Set kernel = New HttpKernel
+    Set chain = New MiddlewareNext
+    chain.Configure kernel.Middleware, 0, matched.Handler
+    On Error Resume Next
+    Set result = chain.Handle(httpRequest)
+    If Err.Number <> 0 Then
+        Err.Clear
+        If Left(path, 5) = "/api/" Then
+            Set result = HttpResponse.JsonError(500, "Internal Server Error")
+        Else
+            Set result = New HttpResult
+            result.StatusCode = 500
+            result.Body = "Internal Server Error"
+        End If
+    End If
+    On Error GoTo 0
+End If
+
+Select Case result.StatusCode
+    Case 200: Response.Status = "200 OK"
+    Case 404: Response.Status = "404 Not Found"
+    Case Else: Response.Status = "500 Internal Server Error"
+End Select
+Response.ContentType = result.ContentType
+For Each header In result.Headers.Keys
+    Response.AddHeader header, result.Headers.Item(header)
+Next
+Response.Write result.Body
+%>

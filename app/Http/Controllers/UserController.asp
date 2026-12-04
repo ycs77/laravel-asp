@@ -3,7 +3,7 @@ Class UserController
     Public Function Index(request)
         Dim model, users, data
         Set model = New User
-        Set users = model.All()
+        users = model.All()
         Set data = CreateObject("Scripting.Dictionary")
         data.Add "users", users
 
@@ -14,6 +14,10 @@ Class UserController
         Dim model, user, data
         Set model = New User
         Set user = model.Find(request.Route("id"))
+        If user Is Nothing Then
+            Set Show = HttpResponse.NotFound()
+            Exit Function
+        End If
         Set data = CreateObject("Scripting.Dictionary")
         data.Add "user", user
 
