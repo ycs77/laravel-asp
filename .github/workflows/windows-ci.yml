@@ -33,8 +33,7 @@ jobs:
           Import-Module WebAdministration
           $siteRoot = Join-Path $env:SystemDrive 'inetpub\laravel-asp-ci'
           New-Item -ItemType Directory -Path $siteRoot | Out-Null
-          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'public\index.asp') -Destination $siteRoot
-          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'public\web.config') -Destination $siteRoot
+          Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'public\*') -Destination $siteRoot -Recurse -Force
           icacls.exe $siteRoot /grant 'IUSR:(OI)(CI)(RX)' 'IIS_IUSRS:(OI)(CI)(RX)'
           if ($LASTEXITCODE -ne 0) {
             throw 'Could not grant IIS read access to the smoke test site.'
@@ -57,4 +56,18 @@ jobs:
           }
           if ($response.Content.TrimEnd([char[]]"`r`n") -cne 'Hello World') {
             throw 'Expected the Classic ASP page to return Hello World.'
+          }
+
+      - name: Verify MVC source is not directly accessible
+        run: |
+          foreach ($path in @('models', 'controllers', 'views')) {
+            $uri = "http://127.0.0.1:8080/app/$path/welcome.asp"
+            try {
+              Invoke-WebRequest -UseBasicParsing -Uri $uri -TimeoutSec 30 -ErrorAction Stop | Out-Null
+              throw "Expected HTTP 404 for $uri."
+            } catch [System.Net.WebException] {
+              if ([int]$_.Exception.Response.StatusCode -ne 404) {
+                throw "Expected HTTP 404 for $uri, got $([int]$_.Exception.Response.StatusCode)."
+              }
+            }
           }

@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation is only a `public/index.asp` Hello World with a default-document `public/web.config`. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing TODO list.
+The current implementation is a root-page Hello World MVC example under `public/`, with `public/index.asp` as its entry point. IIS verification of the MVC change is pending. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing TODO list.
 
 ## Classic ASP Background
 
@@ -121,7 +121,7 @@ asptisan.bat
 asptisan.vbs
 ```
 
-The entry point and `web.config` are in `public/`; IIS must point its site document root there. The rest of this proposed layout is not present yet. Only the public directory should be exposed as the site's document root; storage and application code need appropriate access controls.
+The entry point and `web.config` are in `public/`; IIS must point its site document root there. The current MVC example keeps its included source files in `public/app/` because Classic ASP resolves static includes relative to the entry point without enabling parent paths. IIS request filtering denies direct requests to that directory. The rest of the proposed layout is not present yet. Storage and future application code need appropriate access controls.
 
 ## Asptisan CLI Direction
 
@@ -147,7 +147,7 @@ Use a Windows execution target for runtime feedback. Source inspection or a subs
 
 ### Windows CI
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS and Classic ASP, serves `public/` from a loopback site, and checks the HTTP status, content type, and response body at `/`. The first hosted run is pending.
+The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS and Classic ASP, serves `public/` from a loopback site, and checks the HTTP status, content type, and response body at `/`. The original Hello World check passed on GitHub Actions; the MVC change is awaiting its first hosted run.
 
 Add rewrite and database scenarios only when those features exist.
 
