@@ -17,6 +17,7 @@ Build tomorrow's applications with yesterday's technology.</p>
   <a href="#about">About</a> ·
   <a href="#why-laravel-asp">Why Laravel ASP?</a> ·
   <a href="#getting-started">Getting Started</a> ·
+  <a href="#cli">CLI</a> ·
   <a href="#example">Example</a> ·
   <a href="#philosophy">Philosophy</a> ·
   <a href="#roadmap">Roadmap</a> ·
@@ -47,7 +48,7 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
 1. Create the sample database from the project root:
 
    ```bat
-   %WINDIR%\SysWOW64\cscript.exe //nologo tools\seed.vbs
+   %WINDIR%\SysWOW64\cscript.exe //nologo aspisan.vbs db:setup
    ```
 
 2. Point an IIS site at `public/`. Enable **32-Bit Applications** for its application pool and **Enable Parent Paths** for ASP. Give the site's anonymous identity read access to the project and modify access to `database/` and its `.mdb` file.
@@ -60,6 +61,23 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
 4. Open the site's URL. Send the configured key as `X-API-Key` when calling API routes.
 
 Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, and `resources/`; framework code lives in `framework/src/`.
+
+## CLI
+
+Run `aspisan.vbs` with 32-bit `cscript.exe` from the project root:
+
+```bat
+%WINDIR%\SysWOW64\cscript.exe //nologo aspisan.vbs list
+```
+
+| Command | Purpose |
+| --- | --- |
+| `list` | Show available commands |
+| `route:list` | Show registered routes |
+| `db:setup` | Create and seed the demo database if it does not exist |
+| `make:controller ReportController` | Create `app/Http/Controllers/ReportController.asp` |
+
+After generating a controller, include it in `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
 
 ## Example
 
@@ -103,7 +121,7 @@ Laravel ASP keeps Laravel's familiar application structure while using the simpl
 | CSRF Protection | ✅ Shipped |
 | Eloquent ORM | ⏸️ Deferred |
 | Migrations | ⏸️ Deferred |
-| Artisan CLI | ⏸️ Deferred |
+| Artisan CLI | ✅ Shipped, basic commands |
 
 ## Acknowledgments
 
