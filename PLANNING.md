@@ -66,7 +66,7 @@ The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` fi
 | API routing | `RouteGet "/api/users/{id}", apiUsersHandler, "Show"` | Register API paths with an explicit `/api` prefix |
 | Controller | `Set Show = View.Render("users.show", data)` | Receive a request and return a renderable result |
 | API controller | `Set Show = HttpResponse.Json(user)` | Return a JSON response with the correct content type and status |
-| Kernel | `Middleware = Array(appHeader)` | Register global middleware objects in order |
+| Kernel | `Middleware = Array(responseHeaders)` | Register global middleware objects in order |
 | Middleware | `Set response = nextHandler.Handle(request)` | Pass control through an object because VBScript has no closures |
 | View | `View.Render("users.show", data)` | Resolve a named view and pass a dictionary of variables |
 | Blade | `{{ user.Name }}` and `@foreach (users as user)` | Escape HTML output and iterate over a collection |

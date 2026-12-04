@@ -1,4 +1,5 @@
 <%@ Language="VBScript" %>
+<!--#include file="../framework/Support/Json.asp"-->
 <!--#include file="../framework/Http.asp"-->
 <!--#include file="../framework/Database.asp"-->
 <!--#include file="../framework/View.asp"-->
@@ -7,7 +8,7 @@
 <!--#include file="../app/Http/Controllers/WelcomeController.asp"-->
 <!--#include file="../app/Http/Controllers/UserController.asp"-->
 <!--#include file="../app/Http/Controllers/Api/UserController.asp"-->
-<!--#include file="../app/Http/Middleware/AddAppHeader.asp"-->
+<!--#include file="../app/Http/Middleware/ConfigureResponseHeaders.asp"-->
 <!--#include file="../app/Http/Kernel.asp"-->
 <%
 Response.Buffer = True

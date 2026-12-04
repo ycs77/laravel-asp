@@ -1,5 +1,5 @@
 <%
-Class AddAppHeader
+Class ConfigureResponseHeaders
     Public Function Handle(request, nextHandler)
         Dim response
         Set response = nextHandler.Handle(request)
