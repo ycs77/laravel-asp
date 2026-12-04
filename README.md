@@ -14,8 +14,8 @@ Built with VBScript for Windows and IIS.</p>
 </p>
 
 <p>
-  <a href="#about">About</a> ·
-  <a href="#why-laravel-for-asp">Why Laravel for ASP?</a> ·
+  <a href="#about-laravel-for-asp">About</a> ·
+  <a href="#why-asp">Why ASP?</a> ·
   <a href="#getting-started">Getting Started</a> ·
   <a href="#cli">CLI</a> ·
   <a href="#example">Example</a> ·
@@ -33,13 +33,15 @@ Built with VBScript for Windows and IIS.</p>
 
 ---
 
-## About
+## About Laravel for ASP
 
 Laravel for ASP is a small Laravel-inspired MVC framework for Classic ASP and VBScript. IIS hosts it, COM provides the dependencies, and the application pool stays comfortably 32-bit. The included `User` application demonstrates web pages, form submission, and a JSON API.
 
-## Why Laravel for ASP?
-
 I first learned to program with Classic ASP and VBScript. Back then, everything I wrote in ASP was spaghetti code. Ten years after moving from ASP to Laravel, I can finally write elegant ASP code with AI!!!
+
+## Why ASP?
+
+Classic ASP keeps the platform choices refreshingly short: Windows, IIS, VBScript, and COM. Server-side includes assemble the application, ADO handles data access, and a 32-bit application pool makes compatibility a configuration choice. Supporting one operating system also keeps the portability story reassuringly short.
 
 ## Getting Started
 
