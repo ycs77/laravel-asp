@@ -39,7 +39,7 @@ Laravel ASP is a small Laravel-inspired MVC framework for Classic ASP and VBScri
 
 ## Why Laravel ASP?
 
-I first learned to program with Classic ASP and VBScript. With Laravel ASP, I revisit that starting point through an AI-first development loop: agents write VBScript, and Windows CI asks IIS for a second opinion. The running `User` example keeps the experiment concrete.
+I first learned to program with Classic ASP and VBScript. Back then, everything I wrote in ASP was spaghetti code. Ten years after moving from ASP to Laravel, I can finally write elegant code with AI!!!
 
 ## Getting Started
 
