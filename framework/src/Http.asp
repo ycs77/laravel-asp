@@ -12,6 +12,10 @@ Class HttpRequest
         Route = ""
         If m_params.Exists(name) Then Route = m_params.Item(name)
     End Function
+
+    Public Function Input(name)
+        Input = CStr(Request.Form(name))
+    End Function
 End Class
 
 Class HttpResult
@@ -37,6 +41,14 @@ Class HttpResult
 End Class
 
 Class HttpResponseFactory
+    Public Function Redirect(location)
+        Dim result
+        Set result = New HttpResult
+        result.StatusCode = 302
+        result.SetHeader "Location", location
+        Set Redirect = result
+    End Function
+
     Public Function Json(value)
         Dim result
         Set result = New HttpResult

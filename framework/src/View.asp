@@ -70,6 +70,9 @@ Function RenderBlade(template, data)
                 Next
             Next
             i = j + 1
+        ElseIf loopLine = "@csrf" Then
+            output = output & "<input type=""hidden"" name=""_token"" value=""" & Server.HTMLEncode(CsrfToken()) & """>" & vbLf
+            i = i + 1
         ElseIf loopLine = "@endforeach" Then
             Err.Raise vbObjectError + 107, "RenderBlade", "Unexpected endforeach"
         Else

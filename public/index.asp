@@ -1,4 +1,5 @@
 <%@ Language="VBScript" %>
+<!--#include file="../framework/src/Support/Csrf.asp"-->
 <!--#include file="../framework/src/Support/Json.asp"-->
 <!--#include file="../framework/src/Http.asp"-->
 <!--#include file="../framework/src/Database.asp"-->
@@ -9,6 +10,7 @@
 <!--#include file="../app/Http/Controllers/UserController.asp"-->
 <!--#include file="../app/Http/Controllers/Api/UserController.asp"-->
 <!--#include file="../app/Http/Middleware/ConfigureResponseHeaders.asp"-->
+<!--#include file="../app/Http/Middleware/VerifyCsrfToken.asp"-->
 <!--#include file="../app/Http/Kernel.asp"-->
 <%
 Response.Buffer = True
@@ -59,7 +61,10 @@ End If
 
 Select Case result.StatusCode
     Case 200: Response.Status = "200 OK"
+    Case 302: Response.Status = "302 Found"
     Case 404: Response.Status = "404 Not Found"
+    Case 419: Response.Status = "419 Page Expired"
+    Case 422: Response.Status = "422 Unprocessable Entity"
     Case Else: Response.Status = "500 Internal Server Error"
 End Select
 Response.ContentType = result.ContentType
