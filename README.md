@@ -6,9 +6,9 @@
 Build tomorrow's applications with yesterday's technology.</p>
 
 <p>
-  <a href="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml"><img src="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml/badge.svg?branch=main" alt="Windows CI"></a>
+  <a href="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml"><img src="https://img.shields.io/badge/Windows%20CI-GitHub%20Actions-2F3A4A?style=flat-square" alt="Windows CI on GitHub Actions"></a>
   <img src="https://img.shields.io/badge/Classic%20ASP-VBScript-D92D20?style=flat-square" alt="Classic ASP with VBScript">
-  <img src="https://img.shields.io/badge/runtime-IIS-2F3A4A?style=flat-square" alt="Runs on IIS">
+  <img src="https://img.shields.io/badge/32--bit-ready-6B7280?style=flat-square" alt="32-bit ready">
   <img src="https://img.shields.io/badge/AI--first-yes-ff2d20?style=flat-square" alt="AI-first">
   <img src="https://img.shields.io/badge/understanding-optional-lightgrey?style=flat-square" alt="Understanding optional">
 </p>
@@ -34,11 +34,11 @@ Build tomorrow's applications with yesterday's technology.</p>
 
 ## About
 
-Laravel ASP is a small Laravel-inspired MVC framework for Classic ASP and VBScript. It runs on IIS and includes routing, controllers, middleware, views, and an ADO data layer. The included `User` application demonstrates web pages, form submission, and a JSON API.
+Laravel ASP is a small Laravel-inspired MVC framework for Classic ASP and VBScript. IIS hosts it, COM provides the dependencies, and the application pool stays comfortably 32-bit. The included `User` application demonstrates web pages, form submission, and a JSON API.
 
 ## Why Laravel ASP?
 
-Classic ASP with VBScript was the first language the project's author learned to program in. Laravel ASP revisits that starting point with an AI-first development loop: agents write VBScript, and Windows CI checks it on real IIS. The running `User` example keeps the experiment concrete.
+Classic ASP with VBScript was the first language the project's author learned to program in. Laravel ASP revisits that starting point with an AI-first development loop: agents write VBScript, and Windows CI asks IIS for a second opinion. The running `User` example keeps the experiment concrete.
 
 ## Getting Started
 
