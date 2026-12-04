@@ -57,6 +57,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'The generated controller has invalid VBScript.' }
           & $script //nologo aspisan.vbs make:controller ReportController
           if ($LASTEXITCODE -eq 0) { throw 'Controller generation overwrote an existing file.' }
+          $global:LASTEXITCODE = 0
           Remove-Item -LiteralPath $controller
 
       - name: Seed application database
