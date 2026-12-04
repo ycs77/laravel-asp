@@ -29,7 +29,7 @@ Set DB = New DatabaseFacade
 DB.Configure connectionString
 Set seeder = New DatabaseSeeder
 seeder.Run
-WScript.Echo "Seeded one user: " & databaseFile
+WScript.Echo "Seeded demo users: " & databaseFile
 
 Sub LoadAsp(filePath)
     Dim stream, source

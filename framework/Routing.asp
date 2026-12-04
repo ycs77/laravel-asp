@@ -50,6 +50,10 @@ Class RouteRegistry
     End Function
 End Class
 
+Sub RouteGet(path, handler)
+    Route.MapGet path, handler
+End Sub
+
 Function DispatchHandler(handler, request)
     Dim controller
     Select Case handler

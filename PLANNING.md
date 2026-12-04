@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation is a root welcome page under `public/`, with `public/index.asp` as its entry point. `WelcomeController` returns a fixed-data `User` object to the entry point for rendering by an ASP view; there is no database connection. Windows CI verified the User-based welcome page on IIS. The application files under the repository root are a separate API draft and are not loaded by the current entry point. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing roadmap.
+The current implementation uses `public/index.asp` as a front controller, root-level application files for GET web and API routes, a small Blade-inspired renderer, and ADO/Jet database access. A 32-bit Windows Script Host command creates and seeds the local Access database; `tools/build.ps1` copies the application into a hidden directory beneath `public/` for IIS static includes. Windows CI verifies the HTTP behavior on IIS. The remaining candidate designs below are not implemented unless stated otherwise. The README contains the user-facing roadmap.
 
 ## Classic ASP Background
 
@@ -56,14 +56,14 @@ A future container setup could start from Microsoft's Windows Server Core IIS im
 
 ## Proposed Framework Design
 
-### Application API Draft
+### Application API
 
-The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` files show the intended application-facing API before any framework implementation. They are not included by `public/index.asp` and do not make the routes, templates, middleware, JSON responses, or database calls available. The existing welcome page under `public/app/` remains the only running example. These names and call patterns are for review before building the runtime behind them.
+The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` files define the current application-facing API. `tools/build.ps1` packages them with `framework/` under `public/_app/`, which IIS request filtering hides from direct HTTP requests. `public/index.asp` includes the packaged files. The following contracts describe the supported path; broader Laravel behavior is not implied.
 
-| Area | Proposed application call | Contract to implement later |
+| Area | Application call | Current behavior |
 | --- | --- | --- |
-| Routing | `Route.MapGet "/users/{id}", "UserController@Show"` | Match method and path; pass `{id}` to the action request |
-| API routing | `Route.MapGet "/api/users/{id}", "ApiUserController@Show"` | Register API paths with an explicit `/api` prefix |
+| Routing | `RouteGet "/users/{id}", "UserController@Show"` | Match GET paths and pass numeric `{id}` to the action request |
+| API routing | `RouteGet "/api/users/{id}", "ApiUserController@Show"` | Register API paths with an explicit `/api` prefix |
 | Controller | `Set Show = View.Render("users.show", data)` | Receive a request and return a renderable result |
 | API controller | `Set Show = HttpResponse.Json(user)` | Return a JSON response with the correct content type and status |
 | Kernel | `Middleware = Array("AddAppHeader")` | Register global middleware in order |
@@ -72,13 +72,13 @@ The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` fi
 | Blade | `{{ user.Name }}` and `@foreach (users as user)` | Escape HTML output and iterate over a collection |
 | Model | `Set user = model.Find(id)` | Expose a Laravel-like model call through an instance |
 | Seeder | `Set seeder = New DatabaseSeeder`, then `seeder.Run` | Insert example users from a CLI-safe entry point |
-| DB | `Set query = DB.Table("users")` | Return a query object with `Fetch`, `Find`, and `Insert` methods |
+| DB | `Set query = DB.Table("users")` | Query the Jet `users` table with `Fetch`, `Find`, and `Insert` |
 
-VBScript cannot call static model methods such as `User::find`; the draft uses `Set model = New User` before `model.Find(id)`. VBScript also reserves `Get`, so route registration uses `MapGet` and collection queries use `Fetch`. `Fetch` returns an array of row dictionaries, while `Find` returns one row dictionary with `id`, `name`, and `email`. `Insert` accepts a `Scripting.Dictionary` of column names and values. Database provider selection, connection configuration, schema creation, parameterized ADO commands, missing-record behavior, and error handling remain runtime decisions. All supported database paths must use parameterized queries.
+VBScript cannot call static model methods such as `User::find`; the application uses `Set model = New User` before `model.Find(id)`. VBScript reserves `Get`, so route registration uses `RouteGet` and collection queries use `Fetch`. `Fetch` returns an array of row dictionaries, while `Find` returns one dictionary with `id`, `name`, and `email`. `Insert` accepts a `Scripting.Dictionary` of column names and values. ADO commands parameterize `Find` and `Insert`; the supported table is currently limited to `users`.
 
-The API route file spells out `/api` because no route-group or automatic prefix mechanism exists yet. `ApiUserController` avoids a VBScript class-name collision with the web `UserController`; `HttpResponse.Json` avoids colliding with Classic ASP's built-in `Response` object. The future JSON response layer must serialize only intended fields, handle missing records and invalid route parameters, and set the response status and content type deliberately.
+The API route file spells out `/api` because no route-group or automatic prefix mechanism exists yet. `ApiUserController` avoids a VBScript class-name collision with the web `UserController`; `HttpResponse.Json` avoids colliding with Classic ASP's built-in `Response` object. The JSON layer supports the current row dictionaries and arrays. Invalid numeric routes do not match; missing user records return 404.
 
-The proposed Blade syntax is a small dialect, not the PHP Blade parser. `{{ }}` must HTML-escape its value; `@foreach` has no `$` prefixes because the application language is VBScript. The draft does not specify raw output or layout semantics. Before wiring these files into IIS, the bootstrap must resolve root-level application files without exposing them as public URLs or relying on unreviewed parent-path settings. A CLI seeder must also work without ASP request objects.
+The Blade syntax is a small dialect, not the PHP Blade parser. `{{ }}` HTML-escapes its value; `@foreach` has no `$` prefixes because the application language is VBScript. Raw output, nested loops, and layouts are not supported. The packaged application is hidden from public URLs, and the CLI Seeder runs without ASP request objects.
 
 ### Request Lifecycle
 
@@ -145,7 +145,7 @@ asptisan.bat
 asptisan.vbs
 ```
 
-The entry point and `web.config` are in `public/`; IIS must point its site document root there. The current MVC example keeps its included source files in `public/app/` because Classic ASP resolves static includes relative to the entry point without enabling parent paths. IIS request filtering denies direct requests to that directory. Some root-level application directories now contain API drafts, but the proposed bootstrap, framework, storage, and tooling directories are not present. Storage and future application code need appropriate access controls.
+The entry point and `web.config` are in `public/`; IIS must point its site document root there. The build command copies root-level application and framework code into `public/_app/` so static includes work without enabling parent paths. IIS request filtering denies direct requests to `_app`. The `.mdb` file is generated under `database/data/`, copied into the hidden package, and needs modify permission for the 32-bit IIS application pool to create a Jet lock file. Storage and future application code need appropriate access controls.
 
 ## Asptisan CLI Direction
 
@@ -171,7 +171,7 @@ Use a Windows execution target for runtime feedback. Source inspection or a subs
 
 ### Windows CI
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS and Classic ASP, serves `public/` from a loopback site, and checks the HTTP status, content type, and response body at `/`. It also checks that direct requests to the MVC source files return HTTP 404. The MVC example passed these checks on GitHub Actions.
+The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS, Classic ASP, URL Rewrite, and the 32-bit Jet execution path; seeds the sample database; and serves `public/` from a loopback site. It checks the welcome page, HTML and JSON user routes, HTML escaping, missing-record responses, middleware header, and direct-access protection for packaged source and data.
 
 Add rewrite and database scenarios only when those features exist.
 

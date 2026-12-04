@@ -6,61 +6,64 @@ Build tomorrow's applications with yesterday's technology.
 
 [![Windows CI](https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml)
 
-Laravel ASP brings familiar Laravel conventions to Classic ASP and VBScript. It is an early, working MVC experiment for IIS, built one feature at a time.
+Laravel ASP brings familiar Laravel conventions to Classic ASP and VBScript. It is an early MVC framework for IIS with routing, controllers, middleware, views, and a small ADO data layer.
 
 ## Getting Started
 
-Laravel ASP requires Windows with IIS and the **ASP** feature enabled under **Application Development Features**. It runs on Classic ASP, not ASP.NET.
+You'll need Windows with IIS, **Classic ASP**, the [IIS URL Rewrite module](https://www.iis.net/downloads/microsoft/url-rewrite), and the 32-bit Microsoft Jet OLE DB provider. This project runs on Classic ASP, not ASP.NET.
 
-1. Clone this repository and enable IIS with Classic ASP.
-2. Create an IIS site whose physical path is the repository's `public` directory. If you edit in WSL, copy the entire `public` directory to a local Windows path and point IIS there.
-3. Give the site's application pool identity read access to that directory.
-4. Open `http://localhost:<port>/`, using the port configured for the site.
+1. Clone the repository. From its root, create and seed the sample Access database using 32-bit Windows Script Host:
 
-The welcome page responds with:
+   ```bat
+   %WINDIR%\SysWOW64\cscript.exe //nologo tools\seed.vbs
+   ```
 
-```text
-Welcome, Ada Lovelace (ada@example.test)
-```
+2. Build the IIS application from PowerShell:
 
-The included `web.config` selects `index.asp` as the default document and blocks direct requests to the MVC source files. If `/index.asp` works but `/` returns HTTP 403.14, check that `web.config` is in the site's physical root.
+   ```powershell
+   .\tools\build.ps1
+   ```
+
+3. Create an IIS site whose physical path is this repository's `public` directory. Enable **32-Bit Applications** on its application pool. Give the pool identity read access to `public` and modify access to `public\_app\database\data` so Jet can create its lock file. If editing in WSL, copy the built `public` directory to a local Windows path first.
+4. Start the site and visit `http://localhost:<port>/`, using the site's configured port.
+
+`build.ps1` copies application and framework files into the generated `public/_app` directory. Run it again after changing those files. The included `web.config` routes requests through `index.asp` and blocks direct HTTP access to `_app`.
 
 ## MVC Example
 
-The current request path is deliberately small:
+The sample application serves these GET routes:
 
-```text
-GET /
-  -> public/index.asp
-  -> WelcomeController.Index
-  -> User
-  -> welcome.asp
-```
+| Path | Result |
+| --- | --- |
+| `/` | Welcome page for the first seeded user |
+| `/users` | HTML user list |
+| `/users/{id}` | HTML user detail |
+| `/api/users` | JSON user list |
+| `/api/users/{id}` | JSON user detail |
 
-[`User`](public/app/models/user.asp) is a fixed in-memory example with a name and email. [`WelcomeController`](public/app/controllers/welcome.asp) returns that object to the entry point, which makes it available to the [`welcome` view](public/app/views/welcome.asp). There is no database connection, general router, or template engine yet.
+Routes live in [`routes/web.asp`](routes/web.asp) and [`routes/api.asp`](routes/api.asp). Controllers in [`app/Http/Controllers`](app/Http/Controllers) call the [`User` model](app/Models/User.asp), which reads records through the ADO-backed `DB.Table("users")` API. The [HTTP kernel](app/Http/Kernel.asp) runs global middleware before a controller. Web controllers return named views from [`resources/views`](resources/views); API controllers return JSON responses.
 
-The site document root is `public/`. Classic ASP includes the MVC files from `public/app/`; IIS request filtering prevents those files from being fetched directly.
+The view renderer currently supports HTML-escaped `{{ user.Name }}` values and one-level `@foreach (users as user)` loops. The database example uses a local Access/Jet `.mdb` file seeded with two users. This is a focused subset of Laravel's conventions rather than a full Laravel API.
 
 ## Philosophy
 
-Laravel ASP keeps the conventions that make a web application easy to navigate while working within the capabilities of VBScript and IIS. Application-facing names should feel familiar to Laravel developers where the language permits it. Each feature starts with a concrete use case, a small implementation, and an HTTP check against real IIS.
+Laravel ASP keeps application code organized around familiar Laravel concepts while respecting VBScript and IIS. The public API should stay expressive where the language permits it, and each supported feature should have a small working path verified against real IIS.
 
-The project favors clear, working behavior over a broad API surface. Its roadmap describes direction, while the code and CI define what is available today.
+The project favors clear behavior over a broad surface area. Language-driven differences are explicit: GET routes use `RouteGet`, model methods are called on instances, and the template language is a small Blade-inspired dialect.
 
 ## Roadmap
 
 | Feature | Status |
 | --- | --- |
-| Routing (`/` only) | 🚧 In progress |
-| Controller (welcome page) | 🚧 In progress |
-| View (ASP include) | 🚧 In progress |
-| User model (fixed data) | 🚧 In progress |
-| Request / Response wrappers | ⏸️ Deferred |
-| Middleware | ⏸️ Deferred |
-| Blade-inspired templates | ⏸️ Deferred |
-| ADO query builder | ⏸️ Deferred |
+| GET routing and route parameters | ✅ Shipped |
+| Web and API controllers | ✅ Shipped |
+| Global middleware and HTTP kernel | ✅ Shipped |
+| Named views and basic Blade syntax | ✅ Shipped |
+| User model, Seeder, and ADO/Jet data access | ✅ Shipped |
+| Additional HTTP methods and validation | ⏸️ Deferred |
+| Extended Blade syntax and layouts | ⏸️ Deferred |
+| Database migrations and broader query builder | ⏸️ Deferred |
 | Asptisan CLI | ⏸️ Deferred |
-| Todo CRUD example | ⏸️ Deferred |
 | Windows container packaging | ⏸️ Deferred |
 | Project website | ⏸️ Deferred |
 

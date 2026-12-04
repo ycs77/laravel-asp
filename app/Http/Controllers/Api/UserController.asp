@@ -10,15 +10,15 @@ Class ApiUserController
     End Function
 
     Public Function Show(request)
-        Dim model, user
+        Dim model, userRow
         Set model = New User
-        Set user = model.Find(request.Route("id"))
-        If user Is Nothing Then
+        Set userRow = model.Find(request.Route("id"))
+        If userRow Is Nothing Then
             Set Show = HttpResponse.JsonError(404, "User not found")
             Exit Function
         End If
 
-        Set Show = HttpResponse.Json(user)
+        Set Show = HttpResponse.Json(userRow)
     End Function
 End Class
 %>

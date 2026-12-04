@@ -1,5 +1,5 @@
 <%
-' Application API draft: /api is explicit until route groups exist.
-Route.MapGet "/api/users", "ApiUserController@Index"
-Route.MapGet "/api/users/{id}", "ApiUserController@Show"
+' The /api prefix is explicit until route groups exist.
+RouteGet "/api/users", "ApiUserController@Index"
+RouteGet "/api/users/{id}", "ApiUserController@Show"
 %>

@@ -90,15 +90,21 @@ jobs:
         run: |
           $users = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/users'
           if ($users.Content -notmatch 'Ada Lovelace') { throw 'User list did not render.' }
+          if ($users.Content -notmatch 'Grace &amp; Hopper') { throw 'Blade did not HTML-escape the second user.' }
           $user = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/users/1'
           if ($user.Content -notmatch 'ada@example.test') { throw 'User detail did not render.' }
           $apiUsers = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/users'
           if ($apiUsers.Headers['Content-Type'] -notmatch '^application/json') { throw 'Expected JSON content type.' }
-          if ((ConvertFrom-Json $apiUsers.Content)[0].name -ne 'Ada Lovelace') { throw 'API list did not return the seeded user.' }
+          $apiRows = ConvertFrom-Json $apiUsers.Content
+          if ($apiRows.Count -ne 2 -or $apiRows[0].name -ne 'Ada Lovelace' `
+              -or $apiRows[1].name -ne 'Grace & Hopper') {
+            throw 'API list did not return both seeded users.'
+          }
           $apiUser = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/users/1'
           if ((ConvertFrom-Json $apiUser.Content).email -ne 'ada@example.test') { throw 'API detail did not return the seeded user.' }
 
-          foreach ($path in @('/users/2', '/api/users/2', '/missing', '/_app/app/Models/User.asp')) {
+          foreach ($path in @('/users/999', '/api/users/999', '/api/users/abc', '/missing',
+              '/_app/app/Models/User.asp', '/_app/database/data/laravel-asp.mdb')) {
             $uri = "http://127.0.0.1:8080$path"
             $status = & curl.exe -s -o NUL -w '%{http_code}' $uri
             if ($status -ne '404') { throw "Expected HTTP 404 for $uri, got $status." }

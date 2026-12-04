@@ -1,13 +1,17 @@
 <%
 Class DatabaseSeeder
     Public Sub Run()
-        Dim user, query
-        Set user = CreateObject("Scripting.Dictionary")
-        user.Add "name", "Ada Lovelace"
-        user.Add "email", "ada@example.test"
+        Dim attributes, query
+        Set attributes = CreateObject("Scripting.Dictionary")
+        attributes.Add "name", "Ada Lovelace"
+        attributes.Add "email", "ada@example.test"
 
         Set query = DB.Table("users")
-        query.Insert user
+        query.Insert attributes
+
+        attributes.Item("name") = "Grace & Hopper"
+        attributes.Item("email") = "grace@example.test"
+        query.Insert attributes
     End Sub
 End Class
 %>
