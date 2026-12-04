@@ -52,14 +52,26 @@ jobs:
           Set-ItemProperty IIS:\AppPools\DefaultAppPool -Name enable32BitAppOnWin64 -Value $true
           New-Website -Name 'Laravel ASP CI' -IPAddress '127.0.0.1' -Port 8080 `
             -PhysicalPath $siteRoot -ApplicationPool 'DefaultAppPool'
+          Set-WebConfigurationProperty -PSPath 'IIS:\' -Location 'Laravel ASP CI' `
+            -Filter 'system.webServer/asp' -Name 'scriptErrorSentToBrowser' -Value $true
+          Set-WebConfigurationProperty -PSPath 'IIS:\' -Location 'Laravel ASP CI' `
+            -Filter 'system.webServer/httpErrors' -Name 'errorMode' -Value 'Detailed'
           $databaseDirectory = Join-Path $siteRoot '_app\database\data'
           icacls.exe $databaseDirectory /grant 'IIS AppPool\DefaultAppPool:(OI)(CI)(M)'
           if ($LASTEXITCODE -ne 0) { throw 'Could not grant database write access.' }
 
       - name: Verify the Classic ASP response
         run: |
-          $response = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8080/' `
-            -MaximumRedirection 0 -TimeoutSec 30
+          try {
+            $response = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8080/' `
+              -MaximumRedirection 0 -TimeoutSec 30
+          } catch {
+            if ($_.Exception.Response) {
+              $reader = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream())
+              Write-Host $reader.ReadToEnd()
+            }
+            throw
+          }
           if ($response.StatusCode -ne 200) {
             throw "Expected HTTP 200, got $($response.StatusCode)."
           }
