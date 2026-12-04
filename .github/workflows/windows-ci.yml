@@ -32,33 +32,7 @@ jobs:
         run: choco install urlrewrite -y --no-progress
 
       - name: Verify CLI commands
-        run: |
-          $script = "$env:windir\SysWOW64\cscript.exe"
-          $commands = & $script //nologo aspisan.vbs list
-          if ($LASTEXITCODE -ne 0 -or ($commands -join "`n") -notmatch 'make:controller') {
-            throw 'The CLI did not list its commands.'
-          }
-          $routes = & $script //nologo aspisan.vbs route:list
-          $routeText = $routes -join "`n"
-          if ($LASTEXITCODE -ne 0 -or $routeText -notmatch 'GET /users/\{id\} UserController@Show' `
-              -or $routeText -notmatch 'POST /users UserController@Store') {
-            throw 'The CLI did not list the registered routes.'
-          }
-          & $script //nologo aspisan.vbs make:controller ReportController
-          if ($LASTEXITCODE -ne 0) { throw 'Controller generation failed.' }
-          $controller = 'app\Http\Controllers\ReportController.asp'
-          if ((Get-Content -LiteralPath $controller -Raw) -notmatch 'Class ReportController') {
-            throw 'The generated controller is missing its class.'
-          }
-          $source = (Get-Content -LiteralPath $controller -Raw).Replace('<%', '').Replace('%>', '')
-          $syntaxFile = Join-Path $env:RUNNER_TEMP 'generated-controller.vbs'
-          Set-Content -LiteralPath $syntaxFile -Value $source -Encoding Ascii
-          & $script //nologo $syntaxFile
-          if ($LASTEXITCODE -ne 0) { throw 'The generated controller has invalid VBScript.' }
-          & $script //nologo aspisan.vbs make:controller ReportController
-          if ($LASTEXITCODE -eq 0) { throw 'Controller generation overwrote an existing file.' }
-          $global:LASTEXITCODE = 0
-          Remove-Item -LiteralPath $controller
+        run: .\tests\CliTest.ps1
 
       - name: Seed application database
         run: |
@@ -69,7 +43,7 @@ jobs:
 
       - name: Exercise database with another table
         run: |
-          & "$env:windir\SysWOW64\cscript.exe" //nologo tests\database.vbs
+          & "$env:windir\SysWOW64\cscript.exe" //nologo tests\DatabaseTest.vbs
           if ($LASTEXITCODE -ne 0) { throw 'Generic database query failed.' }
 
       - name: Configure loopback IIS site
@@ -113,160 +87,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not grant database write access.' }
 
       - name: Verify the Classic ASP response
-        run: |
-          try {
-            $response = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8080/' `
-              -MaximumRedirection 0 -TimeoutSec 30
-          } catch {
-            if ($_.Exception.Response) {
-              Write-Host "HTTP status: $([int]$_.Exception.Response.StatusCode)"
-              $reader = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream())
-              Write-Host $reader.ReadToEnd()
-            }
-            & curl.exe -i -s 'http://127.0.0.1:8080/' | Select-Object -First 30
-            Get-ChildItem 'C:\inetpub\logs\LogFiles' -Filter '*.log' -Recurse | ForEach-Object {
-              Get-Content -LiteralPath $_.FullName -Tail 8
-            }
-            Get-WinEvent -LogName Application -MaxEvents 10 |
-              Select-Object TimeCreated, ProviderName, Id, Message | Format-List
-            throw
-          }
-          if ($response.StatusCode -ne 200) {
-            throw "Expected HTTP 200, got $($response.StatusCode)."
-          }
-          $contentType = $response.Headers['Content-Type']
-          if ($contentType -notmatch '^text/html(?:\s*;|$)') {
-            throw "Expected text/html, got '$contentType'."
-          }
-          if ($response.Content -notmatch 'Hello, Ada Lovelace\.') {
-            throw 'Expected the Blade welcome view to render the seeded user.'
-          }
-          if ($response.Headers['X-App'] -ne 'Laravel ASP') {
-            throw 'Expected the global middleware header.'
-          }
-          if ($response.Headers['X-Powered-By'] -ne 'Laravel ASP') {
-            throw "Expected X-Powered-By: Laravel ASP, got '$($response.Headers['X-Powered-By'])'."
-          }
-          if ($response.Headers['X-Understanding'] -ne 'optional') {
-            throw 'Expected X-Understanding: optional.'
-          }
+        run: .\tests\WelcomeTest.ps1
 
       - name: Verify web and API routes
-        run: |
-          $apiKey = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'laravel-asp-api-key.txt') -Raw
-          foreach ($path in @('/api/users', '/api/users/1')) {
-            $uri = "http://127.0.0.1:8080$path"
-            $status = & curl.exe -s -o NUL -w '%{http_code}' $uri
-            if ($status -ne '401') { throw "Expected 401 without an API key for $path, got $status." }
-            $status = & curl.exe -s -o NUL -w '%{http_code}' -H 'X-API-Key: incorrect' $uri
-            if ($status -ne '401') { throw "Expected 401 with an incorrect API key for $path, got $status." }
-          }
-          $apiUsers = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/users' `
-            -Headers @{'X-API-Key' = $apiKey}
-          if ($apiUsers.Headers['Content-Type'] -notmatch '^application/json') { throw 'Expected JSON content type.' }
-          $apiRows = ConvertFrom-Json $apiUsers.Content
-          if ($apiRows.Count -ne 2 -or $apiRows[0].name -ne 'Ada Lovelace' `
-              -or $apiRows[1].name -ne 'Grace & Hopper') {
-            Write-Host $apiUsers.Content
-            throw 'API list did not return both seeded users.'
-          }
-          $users = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/users'
-          if ($users.Content -notmatch 'Ada Lovelace') { throw 'User list did not render.' }
-          if ($users.Content -notmatch 'Grace &amp; Hopper') {
-            Write-Host $users.Content
-            throw 'Blade did not HTML-escape the second user.'
-          }
-          $user = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/users/1'
-          if ($user.Content -notmatch 'ada@example.test') { throw 'User detail did not render.' }
-          $apiUser = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/users/1' `
-            -Headers @{'X-API-Key' = $apiKey}
-          if ((ConvertFrom-Json $apiUser.Content).email -ne 'ada@example.test') { throw 'API detail did not return the seeded user.' }
-
-          foreach ($path in @('/users/999', '/api/users/abc', '/missing',
-              '/app/Models/User.asp', '/database/laravel-asp.mdb')) {
-            $uri = "http://127.0.0.1:8080$path"
-            $status = & curl.exe -s -o NUL -w '%{http_code}' $uri
-            if ($status -ne '404') { throw "Expected HTTP 404 for $uri, got $status." }
-          }
-          $status = & curl.exe -s -o NUL -w '%{http_code}' -H "X-API-Key: $apiKey" `
-            'http://127.0.0.1:8080/api/users/999'
-          if ($status -ne '404') { throw "Expected authenticated API missing user to return 404, got $status." }
+        run: .\tests\RoutesTest.ps1
 
       - name: Verify user creation and CSRF
-        run: |
-          $baseUri = 'http://127.0.0.1:8080'
-          $cookies = Join-Path $env:RUNNER_TEMP 'laravel-asp-cookies.txt'
-          $headers = Join-Path $env:RUNNER_TEMP 'laravel-asp-post-headers.txt'
-          $form = & curl.exe -s -c $cookies "$baseUri/users"
-          $tokenMatch = [regex]::Match(($form -join "`n"), 'name="_token" value="([^"]+)"')
-          if (-not $tokenMatch.Success) { throw 'The user form did not render a CSRF token.' }
-          $token = $tokenMatch.Groups[1].Value
-
-          $status = & curl.exe -s -b $cookies -o NUL -w '%{http_code}' `
-            -d 'name=Ada&email=ada%40example.test' "$baseUri/users"
-          if ($status -ne '419') {
-            & curl.exe -i -s -b $cookies -d 'name=Ada&email=ada%40example.test' "$baseUri/users"
-            throw "Expected 419 for a missing CSRF token, got $status."
-          }
-
-          $status = & curl.exe -s -o NUL -w '%{http_code}' `
-            --data-urlencode "_token=$token" -d 'name=Ada&email=ada%40example.test' "$baseUri/users"
-          if ($status -ne '419') { throw "Expected 419 when a token is used without its session, got $status." }
-
-          $status = & curl.exe -s -b $cookies -o NUL -w '%{http_code}' `
-            --data-urlencode "_token=$token" -d 'name=&email=invalid' "$baseUri/users"
-          if ($status -ne '422') { throw "Expected 422 for invalid user data, got $status." }
-
-          $status = & curl.exe -s -b $cookies -D $headers -o NUL -w '%{http_code}' `
-            --data-urlencode "_token=$token" --data-urlencode 'name=Ada Example' `
-            --data-urlencode 'email=ada.new@example.test' "$baseUri/users"
-          if ($status -ne '302') { throw "Expected 302 after creating a user, got $status." }
-          $location = [regex]::Match((Get-Content -LiteralPath $headers -Raw), '(?im)^Location: (/users/[0-9]+)\r?$')
-          if (-not $location.Success) { throw 'The new user redirect is missing.' }
-          $created = Invoke-WebRequest -UseBasicParsing "$baseUri$($location.Groups[1].Value)"
-          if ($created.Content -notmatch 'Ada Example' -or $created.Content -notmatch 'ada.new@example.test') {
-            throw 'The new user page did not render the saved data.'
-          }
+        run: .\tests\UserCreationTest.ps1
 
       - name: Verify server-side ASP error logging
-        run: |
-          Import-Module WebAdministration
-          $controller = Join-Path $env:SystemDrive `
-            'inetpub\laravel-asp-ci\app\Http\Controllers\WelcomeController.asp'
-          $source = [System.IO.File]::ReadAllText($controller)
-          $needle = 'Dim model, userRow, data'
-          if (-not $source.Contains($needle)) { throw 'Could not inject the CI error.' }
-          $injected = $needle + "`r`n" + '        Err.Raise vbObjectError + 199, "CI", "CI_ERR_LOG"'
-          $source = $source.Replace($needle, $injected)
-          [System.IO.File]::WriteAllText($controller, $source,
-            (New-Object System.Text.UTF8Encoding($false)))
-          Restart-WebAppPool -Name 'DefaultAppPool'
-          Start-Sleep -Seconds 2
-
-          $bodyFile = Join-Path $env:RUNNER_TEMP 'laravel-asp-error-body.txt'
-          $status = & curl.exe -s -o $bodyFile -w '%{http_code}' 'http://127.0.0.1:8080/'
-          if ($status -ne '500') { throw "Expected an injected error to return 500, got $status." }
-          if ((Get-Content -LiteralPath $bodyFile -Raw) -ne 'Internal Server Error') {
-            throw 'The error response exposed details or changed unexpectedly.'
-          }
-          & "$env:windir\System32\netsh.exe" http flush logbuffer
-          if ($LASTEXITCODE -ne 0) { throw 'Could not flush the IIS log buffer.' }
-
-          $found = $false
-          for ($attempt = 0; $attempt -lt 10 -and -not $found; $attempt++) {
-            $logFiles = Get-ChildItem 'C:\inetpub\logs\LogFiles' -Filter '*.log' -Recurse
-            foreach ($logFile in $logFiles) {
-              if ((Get-Content -LiteralPath $logFile.FullName -Raw) -match 'CI_ERR_LOG') {
-                $found = $true
-                break
-              }
-            }
-            if (-not $found) { Start-Sleep -Seconds 1 }
-          }
-          if (-not $found) {
-            foreach ($logFile in $logFiles) {
-              Write-Host $logFile.FullName
-              Get-Content -LiteralPath $logFile.FullName -Tail 5
-            }
-            throw 'The injected ASP error was not found in the IIS log.'
-          }
+        run: .\tests\ErrorLoggingTest.ps1
