@@ -19,7 +19,13 @@ You'll need Windows with IIS, **Classic ASP**, the [IIS URL Rewrite module](http
    ```
 
 2. Create an IIS site whose physical path is this repository's `public` directory. Enable **32-Bit Applications** on its application pool and **Enable Parent Paths** in the site's ASP settings. Give the site's anonymous identity read access to the project directory and modify access to `database` and its `.mdb` file so Jet can write data and its lock file. If editing in WSL, copy `app`, `framework`, `routes`, `resources`, `public`, and `database/laravel-asp.mdb` into the same Windows project directory.
-3. Start the site and visit `http://localhost:<port>/`, using the site's configured port.
+3. Set `LARAVEL_ASP_API_KEY` on the IIS application pool to a private random value, then recycle the pool. For example, in an elevated PowerShell session, replace the pool name and key below:
+
+   ```powershell
+   & "$env:windir\System32\inetsrv\appcmd.exe" set apppool 'DefaultAppPool' "/+environmentVariables.[name='LARAVEL_ASP_API_KEY',value='REPLACE_WITH_RANDOM_KEY']"
+   ```
+
+4. Start the site and visit `http://localhost:<port>/`, using the site's configured port.
 
 Application code stays in the root-level `app`, `routes`, and `resources` directories; framework code lives in `framework/src`. The `public` directory contains only the front controller and IIS configuration. The `.mdb` file stays at `database/laravel-asp.mdb` outside the IIS document root. The included `web.config` routes requests through `index.asp`; parent-path includes require the IIS site setting above.
 
@@ -33,12 +39,12 @@ The sample application serves these routes:
 | `GET /users` | HTML user list and new-user form |
 | `POST /users` | Create a user, then redirect to its detail page |
 | `GET /users/{id}` | HTML user detail |
-| `GET /api/users` | JSON user list |
-| `GET /api/users/{id}` | JSON user detail |
+| `GET /api/users` | JSON user list; requires `X-API-Key` |
+| `GET /api/users/{id}` | JSON user detail; requires `X-API-Key` |
 
 Routes live in [`routes/web.asp`](routes/web.asp) and [`routes/api.asp`](routes/api.asp). Controllers in [`app/Http/Controllers`](app/Http/Controllers) call the [`User` model](app/Models/User.asp), which reads records through the ADO-backed `DB.Table("users")` API. The [HTTP kernel](app/Http/Kernel.asp) runs global middleware before a controller. Web controllers return named views from [`resources/views`](resources/views); API controllers return JSON responses.
 
-Routes pass controller objects and action names, such as `RouteGet "/users/{id}", webUsersHandler, "Show"` and `RoutePost "/users", webUsersHandler, "Store"`. The database layer reads table fields into dictionaries and inserts dictionary values through ADO; the example model chooses the `users` table. The new-user form uses a session-backed `@csrf` token. Its controller checks name and email, inserts a record, then redirects to the new user's detail page.
+Routes pass controller objects and action names, such as `RouteGet "/users/{id}", webUsersHandler, "Show"` and `RoutePost "/users", webUsersHandler, "Store"`. `RouteMiddleware apiAuth` attaches authentication to the preceding API route. Send the configured key in an `X-API-Key` header; missing or incorrect keys receive JSON HTTP 401 responses. The database layer reads table fields into dictionaries and inserts dictionary values through ADO; the example model chooses the `users` table. The new-user form uses a session-backed `@csrf` token. Its controller checks name and email, inserts a record, then redirects to the new user's detail page.
 
 The view renderer currently supports HTML-escaped `{{ user.Name }}` values and one-level `@foreach (users as user)` loops. The database example uses a local Access/Jet `.mdb` file seeded with two users. This is a focused subset of Laravel's conventions rather than a full Laravel API.
 
@@ -55,6 +61,7 @@ The project favors clear behavior over a broad surface area. Language-driven dif
 | GET routing and route parameters | ✅ Shipped |
 | Web and API controllers | ✅ Shipped |
 | Global middleware and HTTP kernel | ✅ Shipped |
+| Route middleware and API key authentication | ✅ Shipped |
 | Named views and basic Blade syntax | ✅ Shipped |
 | User model, Seeder, and ADO/Jet data access | ✅ Shipped |
 | POST user creation, CSRF, and basic validation | ✅ Shipped |
