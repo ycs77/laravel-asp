@@ -5,10 +5,32 @@ Class RouteEntry
     Public Controller
     Public Action
     Public Parameters
+    Private m_middleware
+    Private m_middlewareCount
 
     Private Sub Class_Initialize()
         Set Parameters = CreateObject("Scripting.Dictionary")
+        Set m_middleware = CreateObject("Scripting.Dictionary")
+        m_middlewareCount = 0
     End Sub
+
+    Public Sub AddMiddleware(handler)
+        m_middleware.Add CStr(m_middlewareCount), handler
+        m_middlewareCount = m_middlewareCount + 1
+    End Sub
+
+    Public Property Get Middleware()
+        Dim handlers(), i
+        If m_middlewareCount = 0 Then
+            Middleware = Array()
+            Exit Property
+        End If
+        ReDim handlers(m_middlewareCount - 1)
+        For i = 0 To m_middlewareCount - 1
+            Set handlers(i) = m_middleware.Item(CStr(i))
+        Next
+        Middleware = handlers
+    End Property
 End Class
 
 Class RouteRegistry
@@ -28,6 +50,13 @@ Class RouteRegistry
         Register "POST", path, controller, action
     End Sub
 
+    Public Sub AddMiddleware(handler)
+        Dim route
+        If m_count = 0 Then Err.Raise vbObjectError + 112, "RouteMiddleware", "No route registered"
+        Set route = m_routes.Item(CStr(m_count - 1))
+        route.AddMiddleware handler
+    End Sub
+
     Private Sub Register(method, path, controller, action)
         Dim route
         Set route = New RouteEntry
@@ -40,7 +69,7 @@ Class RouteRegistry
     End Sub
 
     Public Function Match(method, path)
-        Dim i, j, route, expression, tokens, tokenExpression, matches, matched
+        Dim i, j, route, expression, tokens, tokenExpression, matches, matched, middleware, routeMiddleware
         Set Match = Nothing
 
         Set tokenExpression = New RegExp
@@ -58,6 +87,10 @@ Class RouteRegistry
                     Set matched = New RouteEntry
                     Set matched.Controller = route.Controller
                     matched.Action = route.Action
+                    routeMiddleware = route.Middleware
+                    For Each middleware In routeMiddleware
+                        matched.AddMiddleware middleware
+                    Next
                     For j = 0 To tokens.Count - 1
                         matched.Parameters.Add tokens(j).SubMatches(0), matches(0).SubMatches(j)
                     Next
@@ -75,6 +108,10 @@ End Sub
 
 Sub RoutePost(path, controller, action)
     Route.MapPost path, controller, action
+End Sub
+
+Sub RouteMiddleware(handler)
+    Route.AddMiddleware handler
 End Sub
 
 Class MiddlewareNext

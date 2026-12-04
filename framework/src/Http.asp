@@ -16,6 +16,10 @@ Class HttpRequest
     Public Function Input(name)
         Input = CStr(Request.Form(name))
     End Function
+
+    Public Function Header(name)
+        Header = CStr(Request.ServerVariables("HTTP_" & UCase(Replace(name, "-", "_"))))
+    End Function
 End Class
 
 Class HttpResult
