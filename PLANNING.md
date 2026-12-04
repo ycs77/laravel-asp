@@ -145,7 +145,7 @@ asptisan.bat
 asptisan.vbs
 ```
 
-The entry point and `web.config` are in `public/`; IIS must point its site document root there. The front controller includes the root-level application and framework code through parent paths, enabled by `web.config`. The `.mdb` file remains at `database/laravel-asp.mdb` outside the document root and needs modify permission on the `database` directory for the 32-bit IIS application pool to create a Jet lock file. Storage and future application code need appropriate access controls.
+The entry point and `web.config` are in `public/`; IIS must point its site document root there. The front controller includes the root-level application and framework code through parent paths, enabled in the site's ASP settings. The `.mdb` file remains at `database/laravel-asp.mdb` outside the document root and needs modify permission on the `database` directory for the 32-bit IIS application pool to create a Jet lock file. Storage and future application code need appropriate access controls.
 
 ## Asptisan CLI Direction
 

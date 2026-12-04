@@ -59,6 +59,9 @@ jobs:
           Set-ItemProperty IIS:\AppPools\DefaultAppPool -Name enable32BitAppOnWin64 -Value $true
           New-Website -Name 'Laravel ASP CI' -IPAddress '127.0.0.1' -Port 8080 `
             -PhysicalPath $siteRoot -ApplicationPool 'DefaultAppPool'
+          & "$env:windir\System32\inetsrv\appcmd.exe" set config 'Laravel ASP CI' `
+            -section:system.webServer/asp /enableParentPaths:true /commit:apphost
+          if ($LASTEXITCODE -ne 0) { throw 'Could not enable ASP parent paths.' }
           Set-WebConfigurationProperty -PSPath 'IIS:\' -Location 'Laravel ASP CI' `
             -Filter 'system.webServer/asp' -Name 'scriptErrorSentToBrowser' -Value $true
           Set-WebConfigurationProperty -PSPath 'IIS:\' -Location 'Laravel ASP CI' `
