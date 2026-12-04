@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation is a root-page Hello World MVC example under `public/`, with `public/index.asp` as its entry point. IIS verification of the MVC change is pending. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing TODO list.
+The current implementation is a root-page Hello World MVC example under `public/`, with `public/index.asp` as its entry point. Windows CI verified this example on IIS. Everything below describes background, proposed designs, or work still to be evaluated. The README contains the user-facing TODO list.
 
 ## Classic ASP Background
 
@@ -147,7 +147,7 @@ Use a Windows execution target for runtime feedback. Source inspection or a subs
 
 ### Windows CI
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS and Classic ASP, serves `public/` from a loopback site, and checks the HTTP status, content type, and response body at `/`. The original Hello World check passed on GitHub Actions; the MVC change is awaiting its first hosted run.
+The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS and Classic ASP, serves `public/` from a loopback site, and checks the HTTP status, content type, and response body at `/`. It also checks that direct requests to the MVC source files return HTTP 404. The MVC example passed these checks on GitHub Actions.
 
 Add rewrite and database scenarios only when those features exist.
 

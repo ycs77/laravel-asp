@@ -8,7 +8,7 @@ Inspired by [Laravel COBOL](https://github.com/pihedy/laravel-cobol), Laravel AS
 
 ## Status
 
-The first MVC example serves `Hello World` from a model, controller, and view through `public/index.asp`. IIS runtime verification of this change is pending. See the [TODO](#todo) table for feature status.
+The first MVC example serves `Hello World` from a model, controller, and view through `public/index.asp`. Windows CI verified the response on IIS. See the [TODO](#todo) table for feature status.
 
 ## Getting Started
 
@@ -35,16 +35,16 @@ Windows containers require a compatible Windows host; a Docker setup is not avai
 
 The [Windows CI workflow](.github/workflows/windows-ci.yml) runs on pushes and pull requests and can be started manually from the Actions tab. It sets up IIS with Classic ASP on Windows Server 2022 and checks that `/` returns HTTP 200, `text/plain`, and `Hello World`. It also checks that MVC source files cannot be requested directly.
 
-The existing Hello World check passed on GitHub Actions. The MVC change has not yet been verified there.
+The MVC example passed the Windows CI check on GitHub Actions.
 
 ## TODO
 
 | Laravel feature | Laravel ASP counterpart | Status |
 | --- | --- | --- |
 | Routing | Match and dispatch requests | In progress; only the root page is wired |
-| Controller | `WelcomeController` handles the root page | In progress; awaiting IIS verification |
-| View | `welcome.asp` renders the response | In progress; awaiting IIS verification |
-| Model | `WelcomeModel` supplies the greeting | In progress; awaiting IIS verification |
+| Controller | `WelcomeController` handles the root page | In progress; root example verified on IIS |
+| View | `welcome.asp` renders the response | In progress; root example verified on IIS |
+| Model | `WelcomeModel` supplies the greeting | In progress; root example verified on IIS |
 | Request / Response | Wrappers around ASP request and response objects | Deferred for now |
 | Middleware | Request processing pipeline | Deferred for now |
 | Blade | Template rendering beyond a static ASP include | Deferred for now |
