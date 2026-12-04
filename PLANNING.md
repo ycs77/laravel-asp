@@ -58,12 +58,14 @@ A future container setup could start from Microsoft's Windows Server Core IIS im
 
 ### Application API Draft
 
-The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` files show the intended application-facing API before any framework implementation. They are not included by `public/index.asp` and do not make the routes, templates, middleware, or database calls available. The existing welcome page under `public/app/` remains the only running example. These names and call patterns are for review before building the runtime behind them.
+The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` files show the intended application-facing API before any framework implementation. They are not included by `public/index.asp` and do not make the routes, templates, middleware, JSON responses, or database calls available. The existing welcome page under `public/app/` remains the only running example. These names and call patterns are for review before building the runtime behind them.
 
 | Area | Proposed application call | Contract to implement later |
 | --- | --- | --- |
 | Routing | `Route.Get "/users/{id}", "UserController@Show"` | Match method and path; pass `{id}` to the action request |
+| API routing | `Route.Get "/api/users/{id}", "ApiUserController@Show"` | Register API paths with an explicit `/api` prefix |
 | Controller | `Set Show = View.Render("users.show", data)` | Receive a request and return a renderable result |
+| API controller | `Set Show = HttpResponse.Json(user)` | Return a JSON response with the correct content type and status |
 | Kernel | `Middleware = Array("AddAppHeader")` | Register global middleware in order |
 | Middleware | `Set response = nextHandler.Handle(request)` | Pass control through an object because VBScript has no closures |
 | View | `View.Render("users.show", data)` | Resolve a named view and pass a dictionary of variables |
@@ -73,6 +75,8 @@ The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` fi
 | DB | `Set query = DB.Table("users")` | Return a query object with `Get`, `Find`, and `Insert` methods |
 
 VBScript cannot call static model methods such as `User::find`; the draft uses `Set model = New User` before `model.Find(id)`. `Get` is expected to return a collection of row objects, while `Find` returns one row object with `Id`, `Name`, and `Email`. `Insert` accepts a `Scripting.Dictionary` of column names and values. Database provider selection, connection configuration, schema creation, parameterized ADO commands, missing-record behavior, and error handling remain runtime decisions. All supported database paths must use parameterized queries.
+
+The API route file spells out `/api` because no route-group or automatic prefix mechanism exists yet. `ApiUserController` avoids a VBScript class-name collision with the web `UserController`; `HttpResponse.Json` avoids colliding with Classic ASP's built-in `Response` object. The future JSON response layer must serialize only intended fields, handle missing records and invalid route parameters, and set the response status and content type deliberately.
 
 The proposed Blade syntax is a small dialect, not the PHP Blade parser. `{{ }}` must HTML-escape its value; `@foreach` has no `$` prefixes because the application language is VBScript. The draft does not specify raw output or layout semantics. Before wiring these files into IIS, the bootstrap must resolve root-level application files without exposing them as public URLs or relying on unreviewed parent-path settings. A CLI seeder must also work without ASP request objects.
 
