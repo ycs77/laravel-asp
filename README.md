@@ -2,8 +2,8 @@
 
 <h1>Laravel for Classic ASP</h1>
 
-<p><strong>The web framework for timeless applications.</strong><br>
-Build tomorrow's applications with yesterday's technology.</p>
+<p><strong>Laravel-style web development with Classic ASP.</strong><br>
+Built with VBScript for Windows and IIS.</p>
 
 <p>
   <a href="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml"><img src="https://img.shields.io/badge/Windows%20CI-GitHub%20Actions-2F3A4A?style=flat-square" alt="Windows CI on GitHub Actions"></a>
