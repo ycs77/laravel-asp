@@ -1,14 +1,12 @@
 Option Explicit
 
-Dim fso, repository, dataDirectory, databaseFile, connectionString
+Dim fso, repository, databaseFile, connectionString
 Dim catalog, connection, DB, seeder
 Set fso = CreateObject("Scripting.FileSystemObject")
 repository = fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))
-dataDirectory = fso.BuildPath(repository, "database\data")
-databaseFile = fso.BuildPath(dataDirectory, "laravel-asp.mdb")
+databaseFile = fso.BuildPath(repository, "database\laravel-asp.mdb")
 connectionString = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & databaseFile
 
-If Not fso.FolderExists(dataDirectory) Then fso.CreateFolder dataDirectory
 If fso.FileExists(databaseFile) Then
     WScript.Echo "Database already exists: " & databaseFile
     WScript.Quit 0

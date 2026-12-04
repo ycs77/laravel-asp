@@ -8,7 +8,7 @@ Classic ASP with VBScript was the first language the author, Lucas, learned to p
 
 Implementation decisions follow the [Implementation Principles in AGENTS.md](AGENTS.md#implementation-principles).
 
-The current implementation uses `public/index.asp` as a front controller, root-level application files for GET web and API routes, a small Blade-inspired renderer, and ADO/Jet database access. A 32-bit Windows Script Host command creates and seeds the local Access database; `tools/build.ps1` copies code and views into a hidden directory beneath `public/` for IIS static includes, leaving the database outside the document root. Windows CI verifies the HTTP behavior on IIS. The remaining candidate designs below are not implemented unless stated otherwise. The README contains the user-facing roadmap.
+The current implementation uses `public/index.asp` as a front controller, root-level application files for GET web and API routes, a small Blade-inspired renderer, and ADO/Jet database access. A 32-bit Windows Script Host command creates and seeds the local Access database. IIS serves `public/` and loads sibling source files through parent-path includes. Windows CI verifies the HTTP behavior on IIS. The remaining candidate designs below are not implemented unless stated otherwise. The README contains the user-facing roadmap.
 
 ## Classic ASP Background
 
@@ -58,7 +58,7 @@ A future container setup could start from Microsoft's Windows Server Core IIS im
 
 ### Application API
 
-The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` files define the current application-facing API. `tools/build.ps1` packages them with `framework/` under `public/_app/`, which IIS request filtering hides from direct HTTP requests. `public/index.asp` includes the packaged files. The following contracts describe the supported path; broader Laravel behavior is not implied.
+The root-level `routes/`, `app/`, `resources/views/`, and `database/seeders/` files define the current application-facing API. `public/index.asp` includes them from outside the IIS document root. The following contracts describe the supported path; broader Laravel behavior is not implied.
 
 | Area | Application call | Current behavior |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ VBScript cannot call static model methods such as `User::find`; the application 
 
 The API route file spells out `/api` because no route-group or automatic prefix mechanism exists yet. `ApiUserController` avoids a VBScript class-name collision with the web `UserController`; `HttpResponse.Json` avoids colliding with Classic ASP's built-in `Response` object. The JSON layer supports the current row dictionaries and arrays. Invalid numeric routes do not match; missing user records return 404.
 
-The Blade syntax is a small dialect, not the PHP Blade parser. `{{ }}` HTML-escapes its value; `@foreach` has no `$` prefixes because the application language is VBScript. Raw output, nested loops, and layouts are not supported. The packaged application is hidden from public URLs, and the CLI Seeder runs without ASP request objects.
+The Blade syntax is a small dialect, not the PHP Blade parser. `{{ }}` HTML-escapes its value; `@foreach` has no `$` prefixes because the application language is VBScript. Raw output, nested loops, and layouts are not supported. Application files are outside the public document root, and the CLI Seeder runs without ASP request objects.
 
 ### Request Lifecycle
 
@@ -145,7 +145,7 @@ asptisan.bat
 asptisan.vbs
 ```
 
-The entry point and `web.config` are in `public/`; IIS must point its site document root there. The build command copies root-level application and framework code into `public/_app/` so static includes work without enabling parent paths. IIS request filtering denies direct requests to `_app`. The `.mdb` file remains under the sibling `database/data/` directory outside the document root and needs modify permission for the 32-bit IIS application pool to create a Jet lock file. Builds do not replace database contents. Storage and future application code need appropriate access controls.
+The entry point and `web.config` are in `public/`; IIS must point its site document root there. The front controller includes the root-level application and framework code through parent paths, enabled by `web.config`. The `.mdb` file remains at `database/laravel-asp.mdb` outside the document root and needs modify permission on the `database` directory for the 32-bit IIS application pool to create a Jet lock file. Storage and future application code need appropriate access controls.
 
 ## Asptisan CLI Direction
 
@@ -171,7 +171,7 @@ Use a Windows execution target for runtime feedback. Source inspection or a subs
 
 ### Windows CI
 
-The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS, Classic ASP, URL Rewrite, and the 32-bit Jet execution path; seeds the sample database; and serves `public/` from a loopback site. It checks the welcome page, HTML and JSON user routes, HTML escaping, missing-record responses, middleware header, and direct-access protection for packaged source and data.
+The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS, Classic ASP, URL Rewrite, and the 32-bit Jet execution path; seeds the sample database; and serves `public/` from a loopback site. It checks the welcome page, HTML and JSON user routes, HTML escaping, missing-record responses, middleware header, and direct-access protection for application source and data.
 
 Add rewrite and database scenarios only when those features exist.
 

@@ -1,3 +1,2 @@
-/public/_app/
-/database/data/*.mdb
-/database/data/*.ldb
+/database/*.mdb
+/database/*.ldb

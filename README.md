@@ -18,16 +18,10 @@ You'll need Windows with IIS, **Classic ASP**, the [IIS URL Rewrite module](http
    %WINDIR%\SysWOW64\cscript.exe //nologo tools\seed.vbs
    ```
 
-2. Build the IIS application from PowerShell:
+2. Create an IIS site whose physical path is this repository's `public` directory. Enable **32-Bit Applications** on its application pool. Give the pool identity read access to the project directory and modify access to `database` so Jet can create its lock file. If editing in WSL, copy `app`, `framework`, `routes`, `resources`, `public`, and `database/laravel-asp.mdb` into the same Windows project directory.
+3. Start the site and visit `http://localhost:<port>/`, using the site's configured port.
 
-   ```powershell
-   .\tools\build.ps1
-   ```
-
-3. Create an IIS site whose physical path is this repository's `public` directory. Enable **32-Bit Applications** on its application pool. Give the pool identity read access to `public` and modify access to the sibling `database\data` directory so Jet can create its lock file. If editing in WSL, copy both the built `public` directory and `database\data` into the same Windows project directory.
-4. Start the site and visit `http://localhost:<port>/`, using the site's configured port.
-
-`build.ps1` copies application and framework files into the generated `public/_app` directory. Run it again after changing those files. The `.mdb` file remains outside the IIS document root and is not replaced by a build. The included `web.config` routes requests through `index.asp` and blocks direct HTTP access to `_app`.
+Application code stays in the root-level `app`, `routes`, and `resources` directories. The `public` directory contains only the front controller and IIS configuration. The `.mdb` file stays at `database/laravel-asp.mdb` outside the IIS document root. The included `web.config` enables parent-path includes and routes requests through `index.asp`.
 
 ## MVC Example
 

@@ -31,11 +31,10 @@ jobs:
       - name: Install IIS URL Rewrite
         run: choco install urlrewrite -y --no-progress
 
-      - name: Seed and build application
+      - name: Seed application database
         run: |
           & "$env:windir\SysWOW64\cscript.exe" //nologo tools\seed.vbs
           if ($LASTEXITCODE -ne 0) { throw 'Database seeding failed.' }
-          & .\tools\build.ps1
 
       - name: Configure loopback IIS site
         run: |
@@ -43,12 +42,15 @@ jobs:
           $deploymentRoot = Join-Path $env:SystemDrive 'inetpub\laravel-asp-ci'
           New-Item -ItemType Directory -Path $deploymentRoot | Out-Null
           Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'public') -Destination $deploymentRoot -Recurse
-          $databaseDirectory = Join-Path $deploymentRoot 'database\data'
+          foreach ($directory in @('app', 'framework', 'routes', 'resources')) {
+            Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE $directory) -Destination $deploymentRoot -Recurse
+          }
+          $databaseDirectory = Join-Path $deploymentRoot 'database'
           New-Item -ItemType Directory -Path $databaseDirectory -Force | Out-Null
-          Copy-Item -Path (Join-Path $env:GITHUB_WORKSPACE 'database\data\*') `
+          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'database\laravel-asp.mdb') `
             -Destination $databaseDirectory -Force
           $siteRoot = Join-Path $deploymentRoot 'public'
-          icacls.exe $siteRoot /grant 'IUSR:(OI)(CI)(RX)' 'IIS_IUSRS:(OI)(CI)(RX)'
+          icacls.exe $deploymentRoot /grant 'IUSR:(OI)(CI)(RX)' 'IIS_IUSRS:(OI)(CI)(RX)'
           if ($LASTEXITCODE -ne 0) {
             throw 'Could not grant IIS read access to the smoke test site.'
           }
@@ -92,6 +94,14 @@ jobs:
 
       - name: Verify web and API routes
         run: |
+          $apiUsers = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/users'
+          if ($apiUsers.Headers['Content-Type'] -notmatch '^application/json') { throw 'Expected JSON content type.' }
+          $apiRows = ConvertFrom-Json $apiUsers.Content
+          if ($apiRows.Count -ne 2 -or $apiRows[0].name -ne 'Ada Lovelace' `
+              -or $apiRows[1].name -ne 'Grace & Hopper') {
+            Write-Host $apiUsers.Content
+            throw 'API list did not return both seeded users.'
+          }
           $users = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/users'
           if ($users.Content -notmatch 'Ada Lovelace') { throw 'User list did not render.' }
           if ($users.Content -notmatch 'Grace &amp; Hopper') {
@@ -100,18 +110,11 @@ jobs:
           }
           $user = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/users/1'
           if ($user.Content -notmatch 'ada@example.test') { throw 'User detail did not render.' }
-          $apiUsers = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/users'
-          if ($apiUsers.Headers['Content-Type'] -notmatch '^application/json') { throw 'Expected JSON content type.' }
-          $apiRows = ConvertFrom-Json $apiUsers.Content
-          if ($apiRows.Count -ne 2 -or $apiRows[0].name -ne 'Ada Lovelace' `
-              -or $apiRows[1].name -ne 'Grace & Hopper') {
-            throw 'API list did not return both seeded users.'
-          }
           $apiUser = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/api/users/1'
           if ((ConvertFrom-Json $apiUser.Content).email -ne 'ada@example.test') { throw 'API detail did not return the seeded user.' }
 
           foreach ($path in @('/users/999', '/api/users/999', '/api/users/abc', '/missing',
-              '/_app/app/Models/User.asp', '/database/data/laravel-asp.mdb')) {
+              '/app/Models/User.asp', '/database/laravel-asp.mdb')) {
             $uri = "http://127.0.0.1:8080$path"
             $status = & curl.exe -s -o NUL -w '%{http_code}' $uri
             if ($status -ne '404') { throw "Expected HTTP 404 for $uri, got $status." }

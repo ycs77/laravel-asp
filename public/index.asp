@@ -1,14 +1,14 @@
 <%@ Language="VBScript" %>
-<!--#include file="_app/framework/Http.asp"-->
-<!--#include file="_app/framework/Database.asp"-->
-<!--#include file="_app/framework/View.asp"-->
-<!--#include file="_app/framework/Routing.asp"-->
-<!--#include file="_app/app/Models/User.asp"-->
-<!--#include file="_app/app/Http/Controllers/WelcomeController.asp"-->
-<!--#include file="_app/app/Http/Controllers/UserController.asp"-->
-<!--#include file="_app/app/Http/Controllers/Api/UserController.asp"-->
-<!--#include file="_app/app/Http/Middleware/AddAppHeader.asp"-->
-<!--#include file="_app/app/Http/Kernel.asp"-->
+<!--#include file="../framework/Http.asp"-->
+<!--#include file="../framework/Database.asp"-->
+<!--#include file="../framework/View.asp"-->
+<!--#include file="../framework/Routing.asp"-->
+<!--#include file="../app/Models/User.asp"-->
+<!--#include file="../app/Http/Controllers/WelcomeController.asp"-->
+<!--#include file="../app/Http/Controllers/UserController.asp"-->
+<!--#include file="../app/Http/Controllers/Api/UserController.asp"-->
+<!--#include file="../app/Http/Middleware/AddAppHeader.asp"-->
+<!--#include file="../app/Http/Kernel.asp"-->
 <%
 Response.Buffer = True
 Dim Route, DB, View, HttpResponse, fileSystem, databasePath
@@ -17,12 +17,12 @@ Set DB = New DatabaseFacade
 Set View = New ViewFactory
 Set HttpResponse = New HttpResponseFactory
 Set fileSystem = CreateObject("Scripting.FileSystemObject")
-databasePath = fileSystem.GetAbsolutePathName(Server.MapPath(".") & "\..\database\data\laravel-asp.mdb")
+databasePath = fileSystem.GetAbsolutePathName(Server.MapPath(".") & "\..\database\laravel-asp.mdb")
 DB.Configure "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & databasePath
-View.Configure Server.MapPath("_app/resources/views")
+View.Configure fileSystem.GetAbsolutePathName(Server.MapPath(".") & "\..\resources\views")
 %>
-<!--#include file="_app/routes/web.asp"-->
-<!--#include file="_app/routes/api.asp"-->
+<!--#include file="../routes/web.asp"-->
+<!--#include file="../routes/api.asp"-->
 <%
 Dim requestPath, currentRequest, matched, kernel, chain, result, header
 requestPath = CStr(Request.QueryString("__path"))
