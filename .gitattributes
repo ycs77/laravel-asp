@@ -1,0 +1,5 @@
+* text=auto eol=crlf
+
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
