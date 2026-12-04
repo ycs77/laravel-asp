@@ -145,18 +145,11 @@ A Linux-based coding agent can edit ASP, write documentation, and prepare tests 
 
 Use a Windows execution target for runtime feedback. Source inspection or a substitute interpreter is not proof that an ASP page works in IIS.
 
-### Windows CI Candidate
+### Windows CI
 
-A Windows GitHub Actions runner is a candidate for automated verification. The proposed sequence is:
+The [Windows CI workflow](.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows Server 2022 runner. It installs IIS and Classic ASP, serves only `index.asp` from a loopback site, and checks the HTTP status, content type, and response body. The first hosted run is pending.
 
-1. Check out the repository.
-2. Enable IIS and Classic ASP on a runner image that supports feature installation.
-3. Configure the site, application pool, paths, and read permissions.
-4. Start IIS and request the ASP endpoint over HTTP.
-5. Check both HTTP status and response content.
-6. Add rewrite and database scenarios only when those features exist.
-
-Runner capabilities, installation permissions, image contents, and billing depend on the selected runner and repository configuration. This workflow has not been implemented or validated.
+Add rewrite and database scenarios only when those features exist.
 
 An agent with suitable repository permissions could trigger a workflow and inspect its result using the GitHub CLI. That requires a pushed revision, an appropriate workflow trigger, and authentication; unpublished local changes are not automatically available to a remote runner.
 

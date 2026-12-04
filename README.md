@@ -31,6 +31,12 @@ Serve the file through IIS; opening it directly or using a static file server wo
 
 Windows containers require a compatible Windows host; a Docker setup is not available yet.
 
+## Windows CI
+
+The [Windows CI workflow](.github/workflows/windows-ci.yml) runs on pushes and pull requests and can be started manually from the Actions tab. It sets up IIS with Classic ASP on Windows Server 2022 and checks that `/index.asp` returns HTTP 200, `text/plain`, and `Hello World`.
+
+The first run on GitHub Actions is pending.
+
 ## TODO
 
 ### Foundation
@@ -38,7 +44,7 @@ Windows containers require a compatible Windows host; a Docker setup is not avai
 - [x] Document the project and local setup.
 - [x] Add a minimal `index.asp` Hello World.
 - [ ] Verify HTTP 200 and the Hello World response on Windows IIS.
-- [ ] Add Windows CI with HTTP smoke tests against IIS.
+- [x] Add a Windows CI workflow for the IIS smoke test.
 - [ ] Explore a Windows container workflow for development and deployment.
 
 ### Framework
