@@ -14,7 +14,7 @@ Class ViewFactory
             Err.Raise vbObjectError + 104, "View.Render", "Invalid view name"
         End If
 
-        filePath = m_root & "\" & Replace(name, ".", "\") & ".blade.html"
+        filePath = m_root & "\" & Replace(name, ".", "\") & ".blade.asp"
         Set stream = CreateObject("ADODB.Stream")
         stream.Type = 2
         stream.Charset = "utf-8"
@@ -36,7 +36,7 @@ Function RenderBlade(template, data)
     lines = Split(Replace(template, vbCrLf, vbLf), vbLf)
     Set loopExpression = New RegExp
     loopExpression.IgnoreCase = True
-    loopExpression.Pattern = "^\s*@foreach\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s+as\s+([A-Za-z_][A-Za-z0-9_]*)\s*\)\s*$"
+    loopExpression.Pattern = "^\s*@foreach\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s+in\s+([A-Za-z_][A-Za-z0-9_]*)\s*\)\s*$"
     output = ""
     i = 0
 
@@ -44,8 +44,8 @@ Function RenderBlade(template, data)
         loopLine = Trim(lines(i))
         If loopExpression.Test(loopLine) Then
             Set matches = loopExpression.Execute(loopLine)
-            collectionName = matches(0).SubMatches(0)
-            itemName = matches(0).SubMatches(1)
+            itemName = matches(0).SubMatches(0)
+            collectionName = matches(0).SubMatches(1)
             If Not data.Exists(collectionName) Then
                 Err.Raise vbObjectError + 105, "RenderBlade", "Missing collection"
             End If

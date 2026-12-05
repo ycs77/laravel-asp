@@ -7,7 +7,7 @@
 <body>
     <h1>Users</h1>
     <ul>
-        @foreach (users as user)
+        @foreach (user in users)
             <li><a href="/users/{{ user.Id }}">{{ user.Name }}</a></li>
         @endforeach
     </ul>
