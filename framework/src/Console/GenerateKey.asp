@@ -34,7 +34,7 @@ Sub GenerateKey()
     Set process = shell.Exec(command)
     generatedKey = Trim(process.StdOut.ReadAll)
     If process.ExitCode <> 0 Or Len(generatedKey) <> 44 Then
-        WScript.Echo "Could not generate API_KEY."
+        WScript.Echo "Could not generate API_KEY: " & Trim(process.StdErr.ReadAll)
         WScript.Quit 1
     End If
 
