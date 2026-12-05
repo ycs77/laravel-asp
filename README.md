@@ -183,14 +183,13 @@ Laravel for ASP keeps Laravel's familiar application structure while using the s
 | Feature | Status |
 | --- | --- |
 | Routing | ✅ Shipped |
-| Controllers | ✅ Shipped |
-| HTTP Request / Response | ✅ Shipped |
 | Middleware | ✅ Shipped |
 | HTTP Kernel | ✅ Shipped |
-| Views | ✅ Shipped |
+| HTTP Request / Response | ✅ Shipped |
+| Controllers | ✅ Shipped |
 | Models | ✅ Shipped |
 | Eloquent ORM | ✅ Shipped |
-| Migrations | ✅ Shipped |
+| Views | ✅ Shipped |
 | Artisan CLI | ✅ Shipped |
 
 ## Acknowledgments
