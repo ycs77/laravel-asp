@@ -189,8 +189,7 @@ Laravel for ASP keeps Laravel's familiar application structure while using the s
 | HTTP Kernel | ✅ Shipped |
 | Views | ✅ Shipped |
 | Models | ✅ Shipped |
-| Database | ✅ Shipped |
-| Eloquent ORM | ⏸️ Deferred |
+| Eloquent ORM | ✅ Shipped |
 | Migrations | ✅ Shipped |
 | Artisan CLI | ✅ Shipped |
 
