@@ -8,7 +8,7 @@ indent_style = space
 indent_size = 2
 trim_trailing_whitespace = true
 
-[*.{asp,htm,html}]
+[*.{asp,vbs,htm,html}]
 indent_size = 4
 
 [web.config]
