@@ -14,7 +14,7 @@ Class ViewFactory
             Err.Raise vbObjectError + 104, "View.Render", "Invalid view name"
         End If
 
-        filePath = m_root & "\" & Replace(name, ".", "\") & ".blade.html"
+        filePath = m_root & "\" & Replace(name, ".", "\") & ".blade.asp"
         Set stream = CreateObject("ADODB.Stream")
         stream.Type = 2
         stream.Charset = "utf-8"
