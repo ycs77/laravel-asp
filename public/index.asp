@@ -1,7 +1,7 @@
 <%@ Language="VBScript" CodePage=65001 %>
 <!--#include file="../framework/src/Support/Csrf.asp"-->
 <!--#include file="../framework/src/Support/Json.asp"-->
-<!--#include file="../framework/src/Support/Logger.asp"-->
+<!--#include file="../framework/src/Log/Logger.asp"-->
 <!--#include file="../framework/src/Foundation/Environment.asp"-->
 <!--#include file="../framework/src/Http/HttpRequest.asp"-->
 <!--#include file="../framework/src/Http/HttpResult.asp"-->
