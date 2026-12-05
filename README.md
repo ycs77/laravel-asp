@@ -20,8 +20,7 @@ Built with VBScript for Windows and IIS.</p>
   <a href="#a-taste-of-laravel-for-asp">A Taste</a> ·
   <a href="#cli">CLI</a> ·
   <a href="#philosophy">Philosophy</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#acknowledgments">Acknowledgments</a>
+  <a href="#roadmap">Roadmap</a>
 </p>
 
 </div>
@@ -42,6 +41,18 @@ I first learned to program with Classic ASP and VBScript. Back then, everything 
 ## Why ASP?
 
 Classic ASP (Active Server Pages) was introduced by Microsoft in 1996 as its first server-side scripting environment for dynamic web pages. IIS runs `.asp` files on Windows to generate those pages. ASP.NET succeeded it in 2002, but Classic ASP still runs in many long-lived enterprise systems.
+
+## Everything you love about Laravel
+
+Laravel for ASP brings familiar Laravel ideas to Classic ASP:
+
+- 🛣️ **Expressive routing** — `RouteGet` and `RoutePost` in `routes/`, with controllers handling the requests
+- 🧩 **Middleware** — API key authentication, CSRF protection, and response headers around controller actions
+- 🗃️ **Eloquent-style models** — ADO queries against an Access database in `database/`
+- 🎨 **Blade-inspired views** — escaped `{{ }}`, `@foreach`, and `@csrf` in `.blade.asp` files
+- 🏗️ **Migrations and seeders** — build tables and add sample users with Artisan commands
+- 🛠️ **Artisan CLI** — generate controllers and migrations, list routes, and manage the database
+- 🪟 **IIS deployment** — serve `public/` while the application and its `.mdb` stay behind it
 
 ## Getting Started
 
