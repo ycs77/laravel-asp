@@ -10,30 +10,27 @@ If WScript.Arguments.Count = 0 Then
 End If
 
 Select Case LCase(WScript.Arguments(0))
-    Case "list"
-        RequireArgumentCount 1
-        ListCommands
-    Case "route:list"
-        RequireArgumentCount 1
-        ListRoutes
     Case "db:create"
         RequireArgumentCount 1
         CreateDatabase
+    Case "db:seed"
+        RequireArgumentCount 1
+        SeedDatabase
+    Case "make:controller"
+        RequireArgumentCount 2
+        MakeController WScript.Arguments(1)
+    Case "make:migration"
+        RequireArgumentCount 2
+        MakeMigration WScript.Arguments(1)
     Case "migrate"
         RequireArgumentCount 1
         Migrate
     Case "migrate:fresh"
         RequireArgumentCount 1
         FreshMigrate
-    Case "db:seed"
+    Case "route:list"
         RequireArgumentCount 1
-        SeedDatabase
-    Case "make:migration"
-        RequireArgumentCount 2
-        MakeMigration WScript.Arguments(1)
-    Case "make:controller"
-        RequireArgumentCount 2
-        MakeController WScript.Arguments(1)
+        ListRoutes
     Case Else
         WScript.Echo "Unknown command: " & WScript.Arguments(0)
         ListCommands
@@ -50,14 +47,13 @@ End Sub
 
 Sub ListCommands()
     WScript.Echo "Laravel ASP commands:"
-    WScript.Echo "  list                            Show available commands"
-    WScript.Echo "  route:list                      Show registered routes"
     WScript.Echo "  db:create                       Create the database file"
+    WScript.Echo "  db:seed                         Seed the demo users"
+    WScript.Echo "  make:controller NameController  Create a controller"
+    WScript.Echo "  make:migration name             Create a migration"
     WScript.Echo "  migrate                         Run pending migrations"
     WScript.Echo "  migrate:fresh                   Recreate the database and run migrations"
-    WScript.Echo "  db:seed                         Seed the demo users"
-    WScript.Echo "  make:migration name             Create a migration"
-    WScript.Echo "  make:controller NameController  Create a controller"
+    WScript.Echo "  route:list                      Show registered routes"
 End Sub
 
 Sub ListRoutes()

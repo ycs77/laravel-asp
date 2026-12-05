@@ -1,11 +1,16 @@
 $artisan = '.\artisan.bat'
-$commands = & $artisan list
+$commands = & $artisan
 $commandText = $commands -join "`n"
 if ($LASTEXITCODE -ne 0 -or $commandText -notmatch 'make:controller' `
     -or $commandText -notmatch 'db:create' -or $commandText -notmatch 'migrate' `
     -or $commandText -notmatch 'migrate:fresh' -or $commandText -notmatch 'make:migration' `
-    -or $commandText -notmatch 'db:seed' -or $commandText -match 'db:setup') {
+    -or $commandText -notmatch 'db:seed' -or $commandText -match 'db:setup' `
+    -or $commandText -match '(?m)^\s*list\s') {
   throw 'The CLI did not list its commands.'
+}
+$listedCommands = @($commands | Select-Object -Skip 1 | ForEach-Object { ($_.Trim() -split '\s+')[0] })
+if (($listedCommands -join ',') -ne (($listedCommands | Sort-Object) -join ',')) {
+  throw 'The CLI commands are not alphabetically ordered.'
 }
 $routes = & $artisan route:list
 $routeText = $routes -join "`n"

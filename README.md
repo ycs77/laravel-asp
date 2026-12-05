@@ -73,23 +73,20 @@ Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, an
 Run `artisan` from the project root in Command Prompt. The batch file uses 32-bit `cscript.exe`:
 
 ```bat
-artisan list
+artisan
 ```
 
 | Command | Purpose |
 | --- | --- |
-| `list` | Show available commands |
-| `route:list` | Show registered routes |
 | `db:create` | Create the database file if it does not exist |
+| `db:seed` | Add the demo users; running it again adds them again |
+| `make:controller ReportController` | Create `app/Http/Controllers/ReportController.asp` |
+| `make:migration create_posts_table` | Create a timestamped migration in `database/migrations/` |
 | `migrate` | Run pending migrations from `database/migrations/` |
 | `migrate:fresh` | Recreate the database and run migrations; deletes all existing data |
-| `db:seed` | Add the demo users; running it again adds them again |
-| `make:migration create_posts_table` | Create a timestamped migration in `database/migrations/` |
-| `make:controller ReportController` | Create `app/Http/Controllers/ReportController.asp` |
+| `route:list` | Show registered routes |
 
 After generating a controller, include it in `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
-
-Migrations can define tables with `Schema.Table`, `table.Id`, `table.StringColumn`, and `table.IntegerColumn`, then call `Schema.Create table`. Use `Schema.Drop` in `Down`. `migrate:fresh` does not seed the database; run `artisan db:seed` afterward if needed.
 
 ## Example
 
@@ -126,7 +123,6 @@ Laravel for ASP keeps Laravel's familiar application structure while using the s
 | Blade | ✅ Shipped, basic syntax |
 | Models | ✅ Shipped, User example |
 | Database | ✅ Shipped, ADO and Jet |
-| Schema Builder | ✅ Shipped, basic table creation |
 | Query Builder | ✅ Shipped, basic table queries |
 | Database Seeding | ✅ Shipped |
 | Validation | ✅ Shipped, basic input checks |
