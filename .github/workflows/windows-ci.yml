@@ -111,11 +111,11 @@ jobs:
             'IIS AppPool\DefaultAppPool:(OI)(CI)(M)' /T
           if ($LASTEXITCODE -ne 0) { throw 'Could not grant database write access.' }
 
-      - name: Verify the Classic ASP response
-        run: .\tests\WelcomeTest.ps1
+      - name: Verify web features
+        run: .\tests\Feature\WebTest.ps1
 
-      - name: Verify web and API routes
-        run: .\tests\RoutesTest.ps1
+      - name: Verify API features
+        run: .\tests\Feature\ApiTest.ps1
 
       - name: Verify user creation and CSRF
         run: .\tests\UserCreationTest.ps1
