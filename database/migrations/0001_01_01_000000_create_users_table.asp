@@ -1,11 +1,16 @@
 <%
 Class CreateUsersTable
     Public Sub Up(connection)
-        connection.Execute "CREATE TABLE users (id COUNTER PRIMARY KEY, name TEXT(60), email TEXT(120))"
+        Dim table
+        Set table = Schema.Table("users")
+        table.Id
+        table.StringColumn "name", 60
+        table.StringColumn "email", 120
+        Schema.Create table
     End Sub
 
     Public Sub Down(connection)
-        connection.Execute "DROP TABLE users"
+        Schema.Drop "users"
     End Sub
 End Class
 

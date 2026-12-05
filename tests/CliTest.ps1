@@ -3,6 +3,7 @@ $commands = & $artisan list
 $commandText = $commands -join "`n"
 if ($LASTEXITCODE -ne 0 -or $commandText -notmatch 'make:controller' `
     -or $commandText -notmatch 'db:create' -or $commandText -notmatch 'migrate' `
+    -or $commandText -notmatch 'migrate:fresh' -or $commandText -notmatch 'make:migration' `
     -or $commandText -notmatch 'db:seed' -or $commandText -match 'db:setup') {
   throw 'The CLI did not list its commands.'
 }
@@ -27,3 +28,18 @@ if ($LASTEXITCODE -ne 0) { throw 'The generated controller has invalid VBScript.
 if ($LASTEXITCODE -eq 0) { throw 'Controller generation overwrote an existing file.' }
 $global:LASTEXITCODE = 0
 Remove-Item -LiteralPath $controller
+
+& $artisan make:migration create_reports_table
+if ($LASTEXITCODE -ne 0) { throw 'Migration generation failed.' }
+$migration = Get-ChildItem 'database\migrations\*_create_reports_table.asp' | Select-Object -Last 1
+if (-not $migration) { throw 'The generated migration is missing.' }
+$migrationSource = Get-Content -LiteralPath $migration.FullName -Raw
+if ($migrationSource -notmatch 'Class CreateReportsTable' `
+    -or $migrationSource -notmatch 'Schema.Table\("reports"\)' `
+    -or $migrationSource -notmatch 'Schema.Drop "reports"') {
+  throw 'The generated migration is missing its schema methods.'
+}
+& $artisan make:migration create_reports_table
+if ($LASTEXITCODE -eq 0) { throw 'Migration generation overwrote an existing file.' }
+$global:LASTEXITCODE = 0
+Remove-Item -LiteralPath $migration.FullName

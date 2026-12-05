@@ -52,10 +52,24 @@ jobs:
           & "$env:windir\SysWOW64\cscript.exe" //nologo tests\MigrationTest.vbs
           if ($LASTEXITCODE -ne 0) { throw 'Migration verification failed.' }
 
+      - name: Verify schema builder
+        run: |
+          & "$env:windir\SysWOW64\cscript.exe" //nologo tests\SchemaTest.vbs
+          if ($LASTEXITCODE -ne 0) { throw 'Schema builder verification failed.' }
+
       - name: Exercise database with another table
         run: |
           & "$env:windir\SysWOW64\cscript.exe" //nologo tests\DatabaseTest.vbs
           if ($LASTEXITCODE -ne 0) { throw 'Generic database query failed.' }
+
+      - name: Verify fresh migration
+        run: |
+          & .\artisan.bat migrate:fresh
+          if ($LASTEXITCODE -ne 0) { throw 'Fresh migration failed.' }
+          & "$env:windir\SysWOW64\cscript.exe" //nologo tests\FreshMigrationTest.vbs
+          if ($LASTEXITCODE -ne 0) { throw 'Fresh migration verification failed.' }
+          & .\artisan.bat db:seed
+          if ($LASTEXITCODE -ne 0) { throw 'Seeding after fresh migration failed.' }
 
       - name: Configure loopback IIS site
         run: |
