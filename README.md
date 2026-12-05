@@ -91,7 +91,7 @@ End Function
 ```
 
 ```html
-@foreach (users as user)
+@foreach (user in users)
     <li>{{ user.Name }}</li>
 @endforeach
 ```
