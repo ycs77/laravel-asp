@@ -1,4 +1,4 @@
-<%@ Language="VBScript" %>
+<%@ Language="VBScript" CodePage=65001 %>
 <!--#include file="../framework/src/Support/Csrf.asp"-->
 <!--#include file="../framework/src/Support/Json.asp"-->
 <!--#include file="../framework/src/Http.asp"-->
@@ -15,6 +15,8 @@
 <!--#include file="../app/Http/Kernel.asp"-->
 <%
 Response.Buffer = True
+Response.CodePage = 65001
+Response.Charset = "UTF-8"
 Dim Route, DB, View, HttpResponse, fileSystem, databasePath
 Set Route = New RouteRegistry
 Set DB = New DatabaseFacade
