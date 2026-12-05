@@ -16,13 +16,11 @@ Built with VBScript for Windows and IIS.</p>
 <p>
   <a href="#about-laravel-for-asp">About</a> ·
   <a href="#why-asp">Why ASP?</a> ·
-  <a href="#everything-you-love-about-laravel">Features</a> ·
   <a href="#getting-started">Getting Started</a> ·
   <a href="#a-taste-of-laravel-for-asp">A Taste</a> ·
   <a href="#cli">CLI</a> ·
   <a href="#philosophy">Philosophy</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#acknowledgments">Acknowledgments</a>
+  <a href="#roadmap">Roadmap</a>
 </p>
 
 </div>
