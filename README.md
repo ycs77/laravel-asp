@@ -159,18 +159,15 @@ End Sub
 Run `artisan` from the project root in Command Prompt. The batch file uses 32-bit `cscript.exe`:
 
 ```bat
-artisan
+artisan                                    & rem List commands
+artisan db:create                          & rem Create the database
+artisan db:seed                            & rem Insert demo users
+artisan make:controller ReportController   & rem Generate a controller
+artisan make:migration create_posts_table  & rem Generate a migration
+artisan migrate                            & rem Run pending migrations
+artisan migrate:fresh                      & rem Rebuild database; deletes data
+artisan route:list                         & rem List routes
 ```
-
-| Command | Purpose |
-| --- | --- |
-| `db:create` | Create the database file if it does not exist |
-| `db:seed` | Add the demo users; running it again adds them again |
-| `make:controller ReportController` | Create `app/Http/Controllers/ReportController.asp` |
-| `make:migration create_posts_table` | Create a timestamped migration in `database/migrations/` |
-| `migrate` | Run pending migrations from `database/migrations/` |
-| `migrate:fresh` | Recreate the database and run migrations; deletes all existing data |
-| `route:list` | Show registered routes |
 
 After generating a controller, include it in `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
 
