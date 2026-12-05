@@ -82,6 +82,42 @@ RouteGet "/api/users", apiUsersHandler, "Index"
 RouteMiddleware apiAuth
 ```
 
+## Controllers & Views
+
+Controller actions pass data to views. Blade-inspired templates render that data with familiar directives.
+
+```vbscript
+Public Function Index(request)
+    ...
+    Set Index = View.Render("users.index", data)
+End Function
+```
+
+```html
+@foreach (users as user)
+    <li>{{ user.Name }}</li>
+@endforeach
+```
+
+## Migrations
+
+Migration files define `Up` and `Down` methods. `artisan migrate` applies pending `Up` methods with a small schema builder.
+
+```vbscript
+Public Sub Up(connection)
+    ...
+    Set table = Schema.Table("users")
+    table.Id
+    table.StringColumn "name", 60
+    ...
+    Schema.Create table
+End Sub
+
+Public Sub Down(connection)
+    Schema.Drop "users"
+End Sub
+```
+
 ## CLI
 
 Run `artisan` from the project root in Command Prompt. The batch file uses 32-bit `cscript.exe`:
