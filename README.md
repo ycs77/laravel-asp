@@ -17,8 +17,8 @@ Built with VBScript for Windows and IIS.</p>
   <a href="#about-laravel-for-asp">About</a> ·
   <a href="#why-asp">Why ASP?</a> ·
   <a href="#getting-started">Getting Started</a> ·
+  <a href="#routing">Routing</a> ·
   <a href="#cli">CLI</a> ·
-  <a href="#example">Example</a> ·
   <a href="#philosophy">Philosophy</a> ·
   <a href="#roadmap">Roadmap</a> ·
   <a href="#acknowledgments">Acknowledgments</a>
@@ -66,6 +66,31 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
 
 Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, and `resources/`; framework code lives in `framework/src/`.
 
+## Routing
+
+Routes live in [`routes/web.asp`](routes/web.asp) and [`routes/api.asp`](routes/api.asp), following Laravel's project structure. They connect HTTP methods and URL parameters to controller actions. API routes can attach middleware.
+
+```vbscript
+' routes/web.asp
+...
+RouteGet "/users/{id}", webUsersHandler, "Show"
+RoutePost "/users", webUsersHandler, "Store"
+
+' routes/api.asp
+...
+RouteGet "/api/users", apiUsersHandler, "Index"
+RouteMiddleware apiAuth
+```
+
+| Route | Result |
+| --- | --- |
+| `GET /` | Welcome page |
+| `GET /users` | User list and creation form |
+| `POST /users` | Create a user and redirect to its page |
+| `GET /users/{id}` | User page |
+| `GET /api/users` | JSON user list, requires `X-API-Key` |
+| `GET /api/users/{id}` | JSON user, requires `X-API-Key` |
+
 ## CLI
 
 Run `artisan` from the project root in Command Prompt. The batch file uses 32-bit `cscript.exe`:
@@ -85,24 +110,6 @@ artisan
 | `route:list` | Show registered routes |
 
 After generating a controller, include it in `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
-
-## Example
-
-| Route | Result |
-| --- | --- |
-| `GET /` | Welcome page |
-| `GET /users` | User list and creation form |
-| `POST /users` | Create a user and redirect to its page |
-| `GET /users/{id}` | User page |
-| `GET /api/users` | JSON user list, requires `X-API-Key` |
-| `GET /api/users/{id}` | JSON user, requires `X-API-Key` |
-
-Routes are defined in [`routes/web.asp`](routes/web.asp) and [`routes/api.asp`](routes/api.asp). The example uses a `User` model, Blade-inspired views, a session-backed CSRF token, and an Access database.
-
-```vbscript
-RouteGet "/users/{id}", webUsersHandler, "Show"
-RoutePost "/users", webUsersHandler, "Store"
-```
 
 ## Philosophy
 
