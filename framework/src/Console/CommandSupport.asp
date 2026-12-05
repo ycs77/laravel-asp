@@ -11,6 +11,7 @@ Sub ListCommands()
     WScript.Echo "Laravel ASP commands:"
     WScript.Echo "  db:create                       Create the database file"
     WScript.Echo "  db:seed                         Run the database seeder"
+    WScript.Echo "  key:generate                    Generate an API key in .env"
     WScript.Echo "  make:controller NameController  Create a controller"
     WScript.Echo "  make:migration name             Create a migration"
     WScript.Echo "  migrate                         Run pending migrations"
