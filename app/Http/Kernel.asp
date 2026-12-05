@@ -1,7 +1,7 @@
 <%
 Class HttpKernel
     Public Function Handle(routeRegistry)
-        Dim requestPath, currentRequest, matched, chain, result, errorNumber, errorDescription
+        Dim requestPath, currentRequest, matched, chain, result, errorNumber, errorSource, errorDescription
         requestPath = CStr(Request.QueryString("__path"))
         If Len(requestPath) = 0 Then requestPath = CStr(Request.ServerVariables("URL"))
         If requestPath = "/index.asp" Then requestPath = "/"
@@ -21,10 +21,16 @@ Class HttpKernel
             Set result = chain.Handle(currentRequest)
             If Err.Number <> 0 Then
                 errorNumber = Err.Number
-                errorDescription = Left(Replace(Replace(Replace(Err.Description, ",", ";"), vbCr, " "), vbLf, " "), 30)
+                errorSource = Err.Source
+                errorDescription = Err.Description
                 Err.Clear
-                Response.AppendToLog "ASP " & Hex(errorNumber) & " " & errorDescription
-                Err.Clear
+                AppLog.Error errorNumber, errorSource, errorDescription, currentRequest.Method, requestPath
+                If Err.Number <> 0 Then
+                    Err.Clear
+                    Response.AppendToLog "ASP " & Hex(errorNumber) & " " & _
+                        Left(Replace(Replace(Replace(errorDescription, ",", ";"), vbCr, " "), vbLf, " "), 30)
+                    Err.Clear
+                End If
                 If Left(requestPath, 5) = "/api/" Then
                     Set result = HttpResponse.JsonError(500, "Internal Server Error")
                 Else
