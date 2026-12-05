@@ -1,0 +1,8 @@
+<%
+Function SchemaIdentifier(name)
+    Dim expression
+    Set expression = New RegExp
+    expression.Pattern = "^[A-Za-z_][A-Za-z0-9_]*$"
+    SchemaIdentifier = expression.Test(CStr(name))
+End Function
+%>

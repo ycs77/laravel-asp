@@ -7,8 +7,10 @@ repository = fso.GetParentFolderName(WScript.ScriptFullName)
 databaseFile = fso.BuildPath(repository, "database\laravel-asp.mdb")
 migrationDirectory = fso.BuildPath(repository, "database\migrations")
 controllerDirectory = fso.BuildPath(repository, "app\Http\Controllers")
-LoadAsp fso.BuildPath(repository, "framework\src\Console.asp")
-LoadAsp fso.BuildPath(repository, "framework\src\Migrations.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Console\CommandSupport.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Console\MakeController.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Console\MakeMigration.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Database\Migrations.asp")
 
 If WScript.Arguments.Count = 0 Then
     ListCommands
@@ -45,7 +47,9 @@ End Select
 
 Sub ListRoutes()
     Dim entries, entry
-    LoadAsp fso.BuildPath(repository, "framework\src\Routing.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Routing\RouteEntry.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Routing\RouteRegistry.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Routing\RouteFunctions.asp")
     LoadAsp fso.BuildPath(repository, "app\Models\User.asp")
     LoadControllers fso.GetFolder(controllerDirectory)
     LoadAsp fso.BuildPath(repository, "app\Http\Middleware\Authenticate.asp")
@@ -71,7 +75,10 @@ End Sub
 
 Sub SeedDatabase()
     Dim seeder
-    LoadAsp fso.BuildPath(repository, "framework\src\Database.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Database\DatabaseIdentifier.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Database\DatabaseRow.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Database\DatabaseQuery.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Database\DatabaseFacade.asp")
     LoadAsp fso.BuildPath(repository, "database\seeders\DatabaseSeeder.asp")
     Set DB = New DatabaseFacade
     DB.Configure DatabaseConnectionString()

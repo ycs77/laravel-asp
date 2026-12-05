@@ -7,7 +7,9 @@ Set connection = CreateObject("ADODB.Connection")
 connection.Open "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & _
     fso.BuildPath(repository, "database\laravel-asp.mdb")
 
-LoadAsp fso.BuildPath(repository, "framework\src\Schema.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Database\Schema\SchemaIdentifier.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Database\Schema\SchemaBlueprint.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Database\Schema\SchemaBuilder.asp")
 Set Schema = New SchemaBuilder
 Schema.Configure connection
 Set table = Schema.Table("reports")

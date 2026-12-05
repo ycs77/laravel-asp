@@ -1,10 +1,19 @@
 <%@ Language="VBScript" CodePage=65001 %>
 <!--#include file="../framework/src/Support/Csrf.asp"-->
 <!--#include file="../framework/src/Support/Json.asp"-->
-<!--#include file="../framework/src/Http.asp"-->
-<!--#include file="../framework/src/Database.asp"-->
-<!--#include file="../framework/src/View.asp"-->
-<!--#include file="../framework/src/Routing.asp"-->
+<!--#include file="../framework/src/Http/HttpRequest.asp"-->
+<!--#include file="../framework/src/Http/HttpResult.asp"-->
+<!--#include file="../framework/src/Http/HttpResponseFactory.asp"-->
+<!--#include file="../framework/src/Database/DatabaseIdentifier.asp"-->
+<!--#include file="../framework/src/Database/DatabaseRow.asp"-->
+<!--#include file="../framework/src/Database/DatabaseQuery.asp"-->
+<!--#include file="../framework/src/Database/DatabaseFacade.asp"-->
+<!--#include file="../framework/src/View/Blade.asp"-->
+<!--#include file="../framework/src/View/ViewFactory.asp"-->
+<!--#include file="../framework/src/Routing/RouteEntry.asp"-->
+<!--#include file="../framework/src/Routing/RouteRegistry.asp"-->
+<!--#include file="../framework/src/Routing/RouteFunctions.asp"-->
+<!--#include file="../framework/src/Routing/MiddlewareNext.asp"-->
 <!--#include file="../app/Models/User.asp"-->
 <!--#include file="../app/Http/Controllers/WelcomeController.asp"-->
 <!--#include file="../app/Http/Controllers/UserController.asp"-->
