@@ -1,6 +1,6 @@
 . "$PSScriptRoot\..\..\tests\TestCase.ps1"
 
-It 'logs unexpected ASP errors without exposing details' {
+It 'writes unexpected ASP errors to the application log without exposing details' {
   Import-Module WebAdministration
   $controller = Join-Path $env:SystemDrive `
     'inetpub\laravel-asp-ci\app\Http\Controllers\WelcomeController.asp'
@@ -20,25 +20,12 @@ It 'logs unexpected ASP errors without exposing details' {
   if ((Get-Content -LiteralPath $bodyFile -Raw) -ne 'Internal Server Error') {
     throw 'The error response exposed details or changed unexpectedly.'
   }
-  & "$env:windir\System32\netsh.exe" http flush logbuffer
-  if ($LASTEXITCODE -ne 0) { throw 'Could not flush the IIS log buffer.' }
-
-  $found = $false
-  for ($attempt = 0; $attempt -lt 10 -and -not $found; $attempt++) {
-    $logFiles = Get-ChildItem 'C:\inetpub\logs\LogFiles' -Filter '*.log' -Recurse
-    foreach ($logFile in $logFiles) {
-      if ((Get-Content -LiteralPath $logFile.FullName -Raw) -match 'CI_ERR_LOG') {
-        $found = $true
-        break
-      }
-    }
-    if (-not $found) { Start-Sleep -Seconds 1 }
+  $logFile = Join-Path $env:SystemDrive 'inetpub\laravel-asp-ci\storage\logs\laravel.log'
+  if (-not (Test-Path -LiteralPath $logFile)) {
+    throw 'The application log was not created.'
   }
-  if (-not $found) {
-    foreach ($logFile in $logFiles) {
-      Write-Host $logFile.FullName
-      Get-Content -LiteralPath $logFile.FullName -Tail 5
-    }
-    throw 'The injected ASP error was not found in the IIS log.'
+  $log = Get-Content -LiteralPath $logFile -Raw
+  if ($log -notmatch 'local\.ERROR: GET / ASP [0-9A-F]+ CI: CI_ERR_LOG') {
+    throw 'The injected ASP error was not found in the application log.'
   }
 }

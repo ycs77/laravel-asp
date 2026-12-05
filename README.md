@@ -67,10 +67,11 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
    artisan key:generate
    ```
 
-2. Point an IIS site at `public/`. Enable **32-Bit Applications** for its application pool and **Enable Parent Paths** for ASP. Give the site's anonymous identity read access to the project and modify access to `database/` and its `.mdb` file.
+2. Point an IIS site at `public/`. Enable **32-Bit Applications** for its application pool and **Enable Parent Paths** for ASP. Give the site's anonymous identity read access to the project and modify access to `database/`, its `.mdb` file, and `storage/logs/`.
 3. Open the site's URL. To call API routes, send the generated `API_KEY` from `.env` as `X-API-Key`. You can also set `API_KEY` on the application pool to override the file value.
 
 Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, and `resources/`; framework code lives in `framework/src/`.
+Unexpected application errors are written to `storage/logs/laravel.log`.
 
 ## A taste of Laravel for ASP
 

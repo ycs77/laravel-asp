@@ -91,7 +91,7 @@ jobs:
           $deploymentRoot = Join-Path $env:SystemDrive 'inetpub\laravel-asp-ci'
           New-Item -ItemType Directory -Path $deploymentRoot | Out-Null
           Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'public') -Destination $deploymentRoot -Recurse
-          foreach ($directory in @('app', 'framework', 'routes', 'resources')) {
+          foreach ($directory in @('app', 'framework', 'routes', 'resources', 'storage')) {
             Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE $directory) -Destination $deploymentRoot -Recurse
           }
           Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE '.env') -Destination $deploymentRoot
@@ -119,6 +119,10 @@ jobs:
           icacls.exe $databaseDirectory /grant 'IUSR:(OI)(CI)(M)' `
             'IIS AppPool\DefaultAppPool:(OI)(CI)(M)' /T
           if ($LASTEXITCODE -ne 0) { throw 'Could not grant database write access.' }
+          $logDirectory = Join-Path $deploymentRoot 'storage\logs'
+          icacls.exe $logDirectory /grant 'IUSR:(OI)(CI)(M)' `
+            'IIS AppPool\DefaultAppPool:(OI)(CI)(M)' /T
+          if ($LASTEXITCODE -ne 0) { throw 'Could not grant log write access.' }
 
       - name: Verify web features
         run: .\tests\Feature\WebTest.ps1
@@ -129,5 +133,5 @@ jobs:
       - name: Verify user creation and CSRF
         run: .\tests\Feature\UserCreationTest.ps1
 
-      - name: Verify server-side ASP error logging
+      - name: Verify application error logging
         run: .\framework\tests\ErrorLoggingTest.ps1

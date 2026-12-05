@@ -1,3 +1,4 @@
 /database/*.mdb
 /database/*.ldb
 .env
+/storage/logs/*.log
