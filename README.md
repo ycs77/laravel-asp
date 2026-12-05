@@ -68,8 +68,6 @@ Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, an
 
 ## Routing
 
-Routes live in [`routes/web.asp`](routes/web.asp) and [`routes/api.asp`](routes/api.asp), following Laravel's project structure. They connect HTTP methods and URL parameters to controller actions. API routes can attach middleware.
-
 ```vbscript
 ' routes/web.asp
 ...
@@ -81,15 +79,6 @@ RoutePost "/users", webUsersHandler, "Store"
 RouteGet "/api/users", apiUsersHandler, "Index"
 RouteMiddleware apiAuth
 ```
-
-| Route | Result |
-| --- | --- |
-| `GET /` | Welcome page |
-| `GET /users` | User list and creation form |
-| `POST /users` | Create a user and redirect to its page |
-| `GET /users/{id}` | User page |
-| `GET /api/users` | JSON user list, requires `X-API-Key` |
-| `GET /api/users/{id}` | JSON user, requires `X-API-Key` |
 
 ## CLI
 
