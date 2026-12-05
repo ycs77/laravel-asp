@@ -55,8 +55,6 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
    artisan db:seed
    ```
 
-   Start without an existing `database/laravel-asp.mdb`; existing databases are not upgraded automatically.
-
 2. Point an IIS site at `public/`. Enable **32-Bit Applications** for its application pool and **Enable Parent Paths** for ASP. Give the site's anonymous identity read access to the project and modify access to `database/` and its `.mdb` file.
 3. To use the API, set `LARAVEL_ASP_API_KEY` on the application pool to a private random value, then recycle the pool. For example, in elevated PowerShell:
 
