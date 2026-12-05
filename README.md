@@ -180,25 +180,19 @@ Laravel for ASP keeps Laravel's familiar application structure while using the s
 
 ## Roadmap
 
-| Laravel feature | Status |
+| Feature | Status |
 | --- | --- |
-| Routing | ✅ Shipped, GET and POST |
-| Controllers | ✅ Shipped, web and API |
-| HTTP Request / Response | ✅ Shipped, basic wrappers |
-| Middleware | ✅ Shipped, global and route |
+| Routing | ✅ Shipped |
+| Controllers | ✅ Shipped |
+| HTTP Request / Response | ✅ Shipped |
+| Middleware | ✅ Shipped |
 | HTTP Kernel | ✅ Shipped |
 | Views | ✅ Shipped |
-| Blade | ✅ Shipped, basic syntax |
-| Models | ✅ Shipped, User example |
-| Database | ✅ Shipped, ADO and Jet |
-| Query Builder | ✅ Shipped, basic table queries |
-| Database Seeding | ✅ Shipped |
-| Validation | ✅ Shipped, basic input checks |
-| Authentication | ✅ Shipped, API key |
-| CSRF Protection | ✅ Shipped |
+| Models | ✅ Shipped |
+| Database | ✅ Shipped |
 | Eloquent ORM | ⏸️ Deferred |
-| Migrations | ✅ Shipped, basic migrate command |
-| Artisan CLI | ✅ Shipped, basic commands |
+| Migrations | ✅ Shipped |
+| Artisan CLI | ✅ Shipped |
 
 ## Acknowledgments
 
