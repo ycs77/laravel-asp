@@ -1,23 +1,4 @@
 <%
-Sub RequireArgumentCount(expected)
-    If WScript.Arguments.Count <> expected Then
-        WScript.Echo "Invalid arguments."
-        ListCommands
-        WScript.Quit 1
-    End If
-End Sub
-
-Sub ListCommands()
-    WScript.Echo "Laravel ASP commands:"
-    WScript.Echo "  db:create                       Create the database file"
-    WScript.Echo "  db:seed                         Run the database seeder"
-    WScript.Echo "  make:controller NameController  Create a controller"
-    WScript.Echo "  make:migration name             Create a migration"
-    WScript.Echo "  migrate                         Run pending migrations"
-    WScript.Echo "  migrate:fresh                   Recreate the database and run migrations"
-    WScript.Echo "  route:list                      Show registered routes"
-End Sub
-
 Sub MakeMigration(name)
     Dim pattern, className, part, timestamp, currentTime, filePath, stream, tableName, file
     Set pattern = New RegExp
@@ -80,40 +61,5 @@ Sub MakeMigration(name)
     stream.WriteLine "%>"
     stream.Close
     WScript.Echo "Created migration: " & filePath
-End Sub
-
-Sub MakeController(name)
-    Dim pattern, filePath, stream
-    Set pattern = New RegExp
-    pattern.Pattern = "^[A-Za-z][A-Za-z0-9]*Controller$"
-    If Not pattern.Test(name) Then
-        WScript.Echo "Use a name such as ReportController (letters and digits only)."
-        WScript.Quit 1
-    End If
-
-    filePath = fso.BuildPath(controllerDirectory, name & ".asp")
-    If fso.FileExists(filePath) Then
-        WScript.Echo "Controller already exists: " & filePath
-        WScript.Quit 1
-    End If
-
-    Set stream = fso.CreateTextFile(filePath, False)
-    stream.WriteLine "<%"
-    stream.WriteLine "Class " & name
-    stream.WriteLine "    Public Function Handle(action, request)"
-    stream.WriteLine "        Select Case action"
-    stream.WriteLine "            Case ""Index"": Set Handle = Index(request)"
-    stream.WriteLine "            Case Else: Err.Raise vbObjectError + 102, """ & name & """, ""Unknown action"""
-    stream.WriteLine "        End Select"
-    stream.WriteLine "    End Function"
-    stream.WriteLine ""
-    stream.WriteLine "    Public Function Index(request)"
-    stream.WriteLine "        Set Index = HttpResponse.NotFound()"
-    stream.WriteLine "    End Function"
-    stream.WriteLine "End Class"
-    stream.WriteLine "%>"
-    stream.Close
-    WScript.Echo "Created controller: " & filePath
-    WScript.Echo "Include it in public/index.asp and register a route in routes/."
 End Sub
 %>

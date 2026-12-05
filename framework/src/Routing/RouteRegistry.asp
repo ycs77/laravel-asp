@@ -1,38 +1,4 @@
 <%
-Class RouteEntry
-    Public Method
-    Public Path
-    Public Controller
-    Public Action
-    Public Parameters
-    Private m_middleware
-    Private m_middlewareCount
-
-    Private Sub Class_Initialize()
-        Set Parameters = CreateObject("Scripting.Dictionary")
-        Set m_middleware = CreateObject("Scripting.Dictionary")
-        m_middlewareCount = 0
-    End Sub
-
-    Public Sub AddMiddleware(handler)
-        m_middleware.Add CStr(m_middlewareCount), handler
-        m_middlewareCount = m_middlewareCount + 1
-    End Sub
-
-    Public Property Get Middleware()
-        Dim handlers(), i
-        If m_middlewareCount = 0 Then
-            Middleware = Array()
-            Exit Property
-        End If
-        ReDim handlers(m_middlewareCount - 1)
-        For i = 0 To m_middlewareCount - 1
-            Set handlers(i) = m_middleware.Item(CStr(i))
-        Next
-        Middleware = handlers
-    End Property
-End Class
-
 Class RouteRegistry
     Private m_routes
     Private m_count
@@ -112,44 +78,6 @@ Class RouteRegistry
                 End If
             End If
         Next
-    End Function
-End Class
-
-Sub RouteGet(path, controller, action)
-    Route.MapGet path, controller, action
-End Sub
-
-Sub RoutePost(path, controller, action)
-    Route.MapPost path, controller, action
-End Sub
-
-Sub RouteMiddleware(handler)
-    Route.AddMiddleware handler
-End Sub
-
-Class MiddlewareNext
-    Private m_middleware
-    Private m_position
-    Private m_route
-
-    Public Sub Configure(middleware, position, route)
-        m_middleware = middleware
-        m_position = position
-        Set m_route = route
-    End Sub
-
-    Public Function Handle(request)
-        Dim nextHandler, middleware
-        If m_position > UBound(m_middleware) Then
-            Set Handle = m_route.Controller.Handle(m_route.Action, request)
-            Exit Function
-        End If
-
-        Set middleware = m_middleware(m_position)
-
-        Set nextHandler = New MiddlewareNext
-        nextHandler.Configure m_middleware, m_position + 1, m_route
-        Set Handle = middleware.Handle(request, nextHandler)
     End Function
 End Class
 %>

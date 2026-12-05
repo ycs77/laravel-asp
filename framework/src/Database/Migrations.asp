@@ -33,7 +33,9 @@ Sub Migrate()
     Set connection = CreateObject("ADODB.Connection")
     connection.Open DatabaseConnectionString()
     EnsureMigrationsTable connection
-    LoadAsp fso.BuildPath(repository, "framework\src\Schema.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Database\Schema\SchemaIdentifier.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Database\Schema\SchemaBlueprint.asp")
+    LoadAsp fso.BuildPath(repository, "framework\src\Database\Schema\SchemaBuilder.asp")
     Set Schema = New SchemaBuilder
     Schema.Configure connection
 

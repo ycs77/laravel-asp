@@ -12,7 +12,10 @@ connection.Open connectionString
 connection.Execute "CREATE TABLE notes (id COUNTER PRIMARY KEY, title TEXT(60))"
 connection.Close
 
-LoadAsp fso.BuildPath(repository, "framework\src\Database.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Database\DatabaseIdentifier.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Database\DatabaseRow.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Database\DatabaseQuery.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Database\DatabaseFacade.asp")
 Set DB = New DatabaseFacade
 DB.Configure connectionString
 Set query = DB.Table("notes")
