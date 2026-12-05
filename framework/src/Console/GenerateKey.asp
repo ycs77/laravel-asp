@@ -32,7 +32,7 @@ Sub GenerateKey()
         "$rng.GetBytes($bytes); $rng.Dispose(); " & _
         "[Convert]::ToBase64String($bytes)" & Chr(34)
     Set process = shell.Exec(command)
-    generatedKey = Trim(process.StdOut.ReadAll)
+    generatedKey = Trim(Replace(Replace(process.StdOut.ReadAll, vbCr, ""), vbLf, ""))
     If process.ExitCode <> 0 Or Len(generatedKey) <> 44 Then
         WScript.Echo "Could not generate API_KEY (exit " & process.ExitCode & _
             ", output length " & Len(generatedKey) & "): " & Trim(process.StdErr.ReadAll)
