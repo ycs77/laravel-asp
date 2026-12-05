@@ -118,7 +118,7 @@ jobs:
         run: .\tests\Feature\ApiTest.ps1
 
       - name: Verify user creation and CSRF
-        run: .\tests\UserCreationTest.ps1
+        run: .\tests\Feature\UserCreationTest.ps1
 
       - name: Verify server-side ASP error logging
         run: .\tests\ErrorLoggingTest.ps1

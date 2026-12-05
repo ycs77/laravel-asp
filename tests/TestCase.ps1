@@ -26,8 +26,9 @@ function GetPage {
 
 function AssertStatus {
   param($Response, [int]$Expected)
-  if ([int]$Response.StatusCode -ne $Expected) {
-    throw "Expected HTTP $Expected, got $($Response.StatusCode)."
+  $actual = if ($Response -is [string]) { [int]$Response } else { [int]$Response.StatusCode }
+  if ($actual -ne $Expected) {
+    throw "Expected HTTP $Expected, got $actual."
   }
 }
 
