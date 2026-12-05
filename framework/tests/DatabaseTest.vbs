@@ -1,11 +1,15 @@
 Option Explicit
 
-Dim fso, repository, databaseFile, connectionString
+Dim fso, repository, databaseFile, connectionString, catalog
 Dim connection, DB, query, values, rows, row
 Set fso = CreateObject("Scripting.FileSystemObject")
 repository = fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))
-databaseFile = fso.BuildPath(repository, "database\laravel-asp.mdb")
+databaseFile = fso.BuildPath(fso.GetSpecialFolder(2).Path, "laravel-asp-" & _
+    fso.GetBaseName(fso.GetTempName()) & ".mdb")
 connectionString = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & databaseFile
+Set catalog = CreateObject("ADOX.Catalog")
+catalog.Create connectionString & ";Jet OLEDB:Engine Type=5"
+Set catalog = Nothing
 
 Set connection = CreateObject("ADODB.Connection")
 connection.Open connectionString
@@ -33,6 +37,10 @@ If row Is Nothing Then Err.Raise vbObjectError + 203, "database test", "Find ret
 If row.Item("title") <> "Another table" Then
     Err.Raise vbObjectError + 204, "database test", "Find returned the wrong data"
 End If
+Set row = Nothing
+Set query = Nothing
+Set DB = Nothing
+fso.DeleteFile databaseFile
 WScript.Echo "Generic database query passed."
 
 Sub LoadAsp(filePath)

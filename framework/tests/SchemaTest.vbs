@@ -1,11 +1,16 @@
 Option Explicit
 
-Dim fso, repository, connection, Schema, table, records
+Dim fso, repository, databaseFile, connectionString, catalog, connection, Schema, table, records
 Set fso = CreateObject("Scripting.FileSystemObject")
 repository = fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))
+databaseFile = fso.BuildPath(fso.GetSpecialFolder(2).Path, "laravel-asp-" & _
+    fso.GetBaseName(fso.GetTempName()) & ".mdb")
+connectionString = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & databaseFile
+Set catalog = CreateObject("ADOX.Catalog")
+catalog.Create connectionString & ";Jet OLEDB:Engine Type=5"
+Set catalog = Nothing
 Set connection = CreateObject("ADODB.Connection")
-connection.Open "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & _
-    fso.BuildPath(repository, "database\laravel-asp.mdb")
+connection.Open connectionString
 
 LoadAsp fso.BuildPath(repository, "framework\src\Database\Schema\SchemaIdentifier.asp")
 LoadAsp fso.BuildPath(repository, "framework\src\Database\Schema\SchemaBlueprint.asp")
@@ -27,6 +32,8 @@ End If
 records.Close
 Schema.Drop "reports"
 connection.Close
+Set Schema = Nothing
+fso.DeleteFile databaseFile
 WScript.Echo "Schema builder passed."
 
 Sub LoadAsp(filePath)
