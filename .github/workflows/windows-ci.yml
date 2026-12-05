@@ -36,9 +36,9 @@ jobs:
 
       - name: Seed application database
         run: |
-          & "$env:windir\SysWOW64\cscript.exe" //nologo artisan.vbs db:setup
+          & .\artisan.bat db:setup
           if ($LASTEXITCODE -ne 0) { throw 'Database setup failed.' }
-          & "$env:windir\SysWOW64\cscript.exe" //nologo artisan.vbs db:setup
+          & .\artisan.bat db:setup
           if ($LASTEXITCODE -ne 0) { throw 'Repeated database setup failed.' }
 
       - name: Exercise database with another table
