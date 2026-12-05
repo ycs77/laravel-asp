@@ -68,6 +68,8 @@ Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, an
 
 ## Routing
 
+Like Laravel, web and API routes point to controller actions. Middleware can be attached to individual routes.
+
 ```vbscript
 ' routes/web.asp
 ...
