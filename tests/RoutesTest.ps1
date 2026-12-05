@@ -16,6 +16,12 @@ if ($apiRows.Count -ne 2 -or $apiRows[0].name -ne 'Ada Lovelace' `
   throw 'API list did not return both seeded users.'
 }
 $users = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8080/users'
+if ($users.Headers['Content-Type'] -notmatch '^text/html;\s*charset=utf-8$') {
+  throw "Expected UTF-8 HTML response, got '$($users.Headers['Content-Type'])'."
+}
+if ($users.Content -notmatch ('Users ' + [char]0x00B7 + ' Laravel ASP')) {
+  throw 'User list title was not decoded as UTF-8.'
+}
 if ($users.Content -notmatch 'Ada Lovelace') { throw 'User list did not render.' }
 if ($users.Content -notmatch 'Grace &amp; Hopper') {
   Write-Host $users.Content
