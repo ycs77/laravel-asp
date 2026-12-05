@@ -72,12 +72,10 @@ Like Laravel, web and API routes point to controller actions. Middleware can be 
 
 ```vbscript
 ' routes/web.asp
-...
 RouteGet "/users/{id}", webUsersHandler, "Show"
 RoutePost "/users", webUsersHandler, "Store"
 
 ' routes/api.asp
-...
 RouteGet "/api/users", apiUsersHandler, "Index"
 RouteMiddleware apiAuth
 ```
@@ -88,7 +86,6 @@ Controller actions pass data to views. Blade-inspired templates render that data
 
 ```vbscript
 Public Function Index(request)
-    ...
     Set Index = View.Render("users.index", data)
 End Function
 ```
@@ -105,11 +102,9 @@ Migration files define `Up` and `Down` methods. `artisan migrate` applies pendin
 
 ```vbscript
 Public Sub Up(connection)
-    ...
     Set table = Schema.Table("users")
     table.Id
     table.StringColumn "name", 60
-    ...
     Schema.Create table
 End Sub
 
