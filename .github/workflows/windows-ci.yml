@@ -34,6 +34,20 @@ jobs:
       - name: Verify CLI commands
         run: .\framework\tests\CliTest.ps1
 
+      - name: Generate API key
+        run: |
+          & .\artisan.bat key:generate
+          if ($LASTEXITCODE -ne 0) { throw 'API key generation failed.' }
+          $key = (Get-Content -LiteralPath .env | Where-Object { $_ -match '^API_KEY=' }) -replace '^API_KEY=', ''
+          if ($key -notmatch '^base64:[A-Za-z0-9+/]{43}=$') { throw 'Generated API key is invalid.' }
+          Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'laravel-asp-api-key.txt') `
+            -Value $key -NoNewline
+          & .\artisan.bat key:generate
+          if ($LASTEXITCODE -eq 0) { throw 'Key generation overwrote an existing key.' }
+          $global:LASTEXITCODE = 0
+          $after = (Get-Content -LiteralPath .env | Where-Object { $_ -match '^API_KEY=' }) -replace '^API_KEY=', ''
+          if ($after -ne $key) { throw 'Existing API key changed.' }
+
       - name: Verify schema builder
         run: |
           & "$env:windir\SysWOW64\cscript.exe" //nologo framework\tests\SchemaTest.vbs
@@ -80,6 +94,7 @@ jobs:
           foreach ($directory in @('app', 'framework', 'routes', 'resources')) {
             Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE $directory) -Destination $deploymentRoot -Recurse
           }
+          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE '.env') -Destination $deploymentRoot
           $databaseDirectory = Join-Path $deploymentRoot 'database'
           New-Item -ItemType Directory -Path $databaseDirectory -Force | Out-Null
           Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'database\laravel-asp.mdb') `
@@ -92,12 +107,6 @@ jobs:
 
           Start-Service W3SVC
           Set-ItemProperty IIS:\AppPools\DefaultAppPool -Name enable32BitAppOnWin64 -Value $true
-          $apiKey = [guid]::NewGuid().ToString('N')
-          Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'laravel-asp-api-key.txt') `
-            -Value $apiKey -NoNewline
-          & "$env:windir\System32\inetsrv\appcmd.exe" set apppool 'DefaultAppPool' `
-            "/+environmentVariables.[name='LARAVEL_ASP_API_KEY',value='$apiKey']"
-          if ($LASTEXITCODE -ne 0) { throw 'Could not set the API key for the IIS application pool.' }
           New-Website -Name 'Laravel ASP CI' -IPAddress '127.0.0.1' -Port 8080 `
             -PhysicalPath $siteRoot -ApplicationPool 'DefaultAppPool'
           & "$env:windir\System32\inetsrv\appcmd.exe" set config 'Laravel ASP CI' `

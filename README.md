@@ -53,16 +53,11 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
    artisan db:create
    artisan migrate
    artisan db:seed
+   artisan key:generate
    ```
 
 2. Point an IIS site at `public/`. Enable **32-Bit Applications** for its application pool and **Enable Parent Paths** for ASP. Give the site's anonymous identity read access to the project and modify access to `database/` and its `.mdb` file.
-3. To use the API, set `LARAVEL_ASP_API_KEY` on the application pool to a private random value, then recycle the pool. For example, in elevated PowerShell:
-
-   ```powershell
-   & "$env:windir\System32\inetsrv\appcmd.exe" set apppool 'DefaultAppPool' "/+environmentVariables.[name='LARAVEL_ASP_API_KEY',value='REPLACE_WITH_RANDOM_KEY']"
-   ```
-
-4. Open the site's URL. Send the configured key as `X-API-Key` when calling API routes.
+3. Open the site's URL. To call API routes, send the generated `API_KEY` from `.env` as `X-API-Key`. You can also set `API_KEY` on the application pool to override the file value.
 
 Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, and `resources/`; framework code lives in `framework/src/`.
 
@@ -162,6 +157,7 @@ Run `artisan` from the project root in Command Prompt. The batch file uses 32-bi
 artisan                                    & rem List commands
 artisan db:create                          & rem Create the database
 artisan db:seed                            & rem Insert demo users
+artisan key:generate                       & rem Generate an API key in .env
 artisan make:controller ReportController   & rem Generate a controller
 artisan make:migration create_posts_table  & rem Generate a migration
 artisan migrate                            & rem Run pending migrations

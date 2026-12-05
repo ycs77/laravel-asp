@@ -8,7 +8,8 @@ It 'lists the Artisan commands in order' {
   if ($LASTEXITCODE -ne 0 -or $commandText -notmatch 'make:controller' `
       -or $commandText -notmatch 'db:create' -or $commandText -notmatch 'migrate' `
       -or $commandText -notmatch 'migrate:fresh' -or $commandText -notmatch 'make:migration' `
-      -or $commandText -notmatch 'db:seed' -or $commandText -match 'db:setup' `
+      -or $commandText -notmatch 'db:seed' -or $commandText -notmatch 'key:generate' `
+      -or $commandText -match 'db:setup' `
       -or $commandText -match '(?m)^\s*list\s') {
     throw 'The CLI did not list its commands.'
   }

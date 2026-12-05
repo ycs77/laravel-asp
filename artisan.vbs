@@ -8,6 +8,8 @@ databaseFile = fso.BuildPath(repository, "database\laravel-asp.mdb")
 migrationDirectory = fso.BuildPath(repository, "database\migrations")
 controllerDirectory = fso.BuildPath(repository, "app\Http\Controllers")
 LoadAsp fso.BuildPath(repository, "framework\src\Console\CommandSupport.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Foundation\Environment.asp")
+LoadAsp fso.BuildPath(repository, "framework\src\Console\GenerateKey.asp")
 LoadAsp fso.BuildPath(repository, "framework\src\Console\MakeController.asp")
 LoadAsp fso.BuildPath(repository, "framework\src\Console\MakeMigration.asp")
 LoadAsp fso.BuildPath(repository, "framework\src\Database\Migrations.asp")
@@ -24,6 +26,9 @@ Select Case LCase(WScript.Arguments(0))
     Case "db:seed"
         RequireArgumentCount 1
         SeedDatabase
+    Case "key:generate"
+        RequireArgumentCount 1
+        GenerateKey
     Case "make:controller"
         RequireArgumentCount 2
         MakeController WScript.Arguments(1)

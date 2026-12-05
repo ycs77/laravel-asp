@@ -1,10 +1,8 @@
 <%
 Class Authenticate
     Public Function Handle(request, nextHandler)
-        Dim shell, environment, expectedKey
-        Set shell = CreateObject("WScript.Shell")
-        Set environment = shell.Environment("PROCESS")
-        expectedKey = CStr(environment("LARAVEL_ASP_API_KEY"))
+        Dim expectedKey
+        expectedKey = AppEnv.Value("API_KEY")
         If Len(expectedKey) = 0 Then
             Set Handle = HttpResponse.JsonError(500, "API authentication is not configured")
             Exit Function

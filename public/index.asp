@@ -1,6 +1,7 @@
 <%@ Language="VBScript" CodePage=65001 %>
 <!--#include file="../framework/src/Support/Csrf.asp"-->
 <!--#include file="../framework/src/Support/Json.asp"-->
+<!--#include file="../framework/src/Foundation/Environment.asp"-->
 <!--#include file="../framework/src/Http/HttpRequest.asp"-->
 <!--#include file="../framework/src/Http/HttpResult.asp"-->
 <!--#include file="../framework/src/Http/HttpResponseFactory.asp"-->
@@ -26,15 +27,18 @@
 Response.Buffer = True
 Response.CodePage = 65001
 Response.Charset = "UTF-8"
-Dim Route, DB, View, HttpResponse, fileSystem, databasePath
+Dim Route, DB, View, HttpResponse, AppEnv, fileSystem, databasePath, projectRoot
 Set Route = New RouteRegistry
 Set DB = New DatabaseFacade
 Set View = New ViewFactory
 Set HttpResponse = New HttpResponseFactory
+Set AppEnv = New EnvironmentConfig
 Set fileSystem = CreateObject("Scripting.FileSystemObject")
-databasePath = fileSystem.GetAbsolutePathName(Server.MapPath(".") & "\..\database\laravel-asp.mdb")
+projectRoot = fileSystem.GetAbsolutePathName(Server.MapPath(".") & "\..")
+AppEnv.Load fileSystem.BuildPath(projectRoot, ".env")
+databasePath = fileSystem.BuildPath(projectRoot, "database\laravel-asp.mdb")
 DB.Configure "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & databasePath
-View.Configure fileSystem.GetAbsolutePathName(Server.MapPath(".") & "\..\resources\views")
+View.Configure fileSystem.BuildPath(projectRoot, "resources\views")
 %>
 <!--#include file="../routes/web.asp"-->
 <!--#include file="../routes/api.asp"-->
