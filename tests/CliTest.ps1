@@ -1,6 +1,9 @@
 $artisan = '.\artisan.bat'
 $commands = & $artisan list
-if ($LASTEXITCODE -ne 0 -or ($commands -join "`n") -notmatch 'make:controller') {
+$commandText = $commands -join "`n"
+if ($LASTEXITCODE -ne 0 -or $commandText -notmatch 'make:controller' `
+    -or $commandText -notmatch 'db:create' -or $commandText -notmatch 'migrate' `
+    -or $commandText -notmatch 'db:seed' -or $commandText -match 'db:setup') {
   throw 'The CLI did not list its commands.'
 }
 $routes = & $artisan route:list

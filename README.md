@@ -47,11 +47,15 @@ Classic ASP (Active Server Pages) was introduced by Microsoft in 1996 as its fir
 
 Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/downloads/microsoft/url-rewrite), and the 32-bit Microsoft Jet OLE DB provider.
 
-1. Create the sample database from the project root:
+1. Create and populate a new sample database from the project root:
 
    ```bat
-   artisan db:setup
+   artisan db:create
+   artisan migrate
+   artisan db:seed
    ```
+
+   Start without an existing `database/laravel-asp.mdb`; existing databases are not upgraded automatically.
 
 2. Point an IIS site at `public/`. Enable **32-Bit Applications** for its application pool and **Enable Parent Paths** for ASP. Give the site's anonymous identity read access to the project and modify access to `database/` and its `.mdb` file.
 3. To use the API, set `LARAVEL_ASP_API_KEY` on the application pool to a private random value, then recycle the pool. For example, in elevated PowerShell:
@@ -76,7 +80,9 @@ artisan list
 | --- | --- |
 | `list` | Show available commands |
 | `route:list` | Show registered routes |
-| `db:setup` | Create and seed the demo database if it does not exist |
+| `db:create` | Create the database file if it does not exist |
+| `migrate` | Run pending migrations from `database/migrations/` |
+| `db:seed` | Add the demo users; running it again adds them again |
 | `make:controller ReportController` | Create `app/Http/Controllers/ReportController.asp` |
 
 After generating a controller, include it in `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
@@ -122,7 +128,7 @@ Laravel for ASP keeps Laravel's familiar application structure while using the s
 | Authentication | ✅ Shipped, API key |
 | CSRF Protection | ✅ Shipped |
 | Eloquent ORM | ⏸️ Deferred |
-| Migrations | ⏸️ Deferred |
+| Migrations | 🚧 In progress, basic migrate command |
 | Artisan CLI | ✅ Shipped, basic commands |
 
 ## Acknowledgments
