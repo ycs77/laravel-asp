@@ -128,7 +128,7 @@ Laravel for ASP keeps Laravel's familiar application structure while using the s
 | Authentication | ✅ Shipped, API key |
 | CSRF Protection | ✅ Shipped |
 | Eloquent ORM | ⏸️ Deferred |
-| Migrations | 🚧 In progress, basic migrate command |
+| Migrations | ✅ Shipped, basic migrate command |
 | Artisan CLI | ✅ Shipped, basic commands |
 
 ## Acknowledgments
