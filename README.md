@@ -2,8 +2,8 @@
 
 <h1>Laravel for Classic ASP</h1>
 
-<p><strong>Laravel-style web development with Classic ASP.</strong><br>
-Built with VBScript for Windows and IIS.</p>
+<p><strong>The PHP Framework for Web Artisans — now for 1996.</strong><br>
+Full-stack MVC web development with Classic ASP, VBScript, COM, and a comfortably 32-bit application pool.</p>
 
 <p>
   <a href="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml"><img src="https://img.shields.io/badge/Windows%20CI-GitHub%20Actions-2F3A4A?style=flat-square" alt="Windows CI on GitHub Actions"></a>
@@ -15,7 +15,7 @@ Built with VBScript for Windows and IIS.</p>
 
 <p>
   <a href="#about-laravel-for-asp">About</a> ·
-  <a href="#why-asp">Why ASP?</a> ·
+  <a href="#why-classic-asp">Why Classic ASP?</a> ·
   <a href="#getting-started">Getting Started</a> ·
   <a href="#a-taste-of-laravel-for-asp">A Taste</a> ·
   <a href="#cli">CLI</a> ·
@@ -34,31 +34,44 @@ Built with VBScript for Windows and IIS.</p>
 
 ## About Laravel for ASP
 
-Laravel for ASP is a small Laravel-inspired MVC framework for Classic ASP and VBScript. IIS hosts it, COM provides the dependencies, and the application pool stays comfortably 32-bit. The included `User` application demonstrates web pages, form submission, and a JSON API.
+Everyone is porting Laravel to Rust, Go, and even COBOL. Naturally, the next logical step for modern web engineering was to bring it home to 1996.
+
+Laravel for ASP is a real, working, Laravel-inspired MVC framework written in Classic ASP and VBScript. IIS hosts it, COM supplies the runtime primitives, the application pool stays proudly 32-bit, and your production data rests securely inside a single Microsoft Access `.mdb` file. The bundled `User` application ships with Blade-style web pages, CSRF-protected form submissions, and an authenticated JSON API — all verified against real IIS on Windows Server.
 
 I first learned to program with Classic ASP and VBScript. Back then, everything I wrote in ASP was spaghetti code. Ten years after moving from ASP to Laravel, I can finally write elegant ASP code with AI!!!
 
-## Why ASP?
+## Why Classic ASP?
 
-Classic ASP (Active Server Pages) was introduced by Microsoft in 1996 as its first server-side scripting environment for dynamic web pages. IIS runs `.asp` files on Windows to generate those pages. ASP.NET succeeded it in 2002, but Classic ASP still runs in many long-lived enterprise systems.
+While modern web frameworks reinvent themselves every six months, Classic ASP has been quietly powering corporate intranets since 1996. We believe the future of web development deserves a runtime that still ships inside Windows Server out of sheer institutional inertia. By combining Laravel's expressive developer experience with Classic ASP's time-tested COM architecture, we're bringing modern web conventions to a platform that never asked for them.
+
+| Feature | PHP | Classic ASP |
+| --- | --- | --- |
+| **First released** | 1995 | 1996 |
+| **Architecture** | 64-bit | 32-bit, as Microsoft intended |
+| **Dependency management** | Composer | `<!--#include file="..."-->` in the right order |
+| **Default database** | SQLite | Microsoft Access (`.mdb`) |
+| **Object assignment** | `=` | `Set`, or enjoy your runtime error |
+| **Runs your company's 2003 ERP** | Unlikely | Yes |
+| **AI agent required** | Optional | Strongly recommended |
 
 ## Everything you love about Laravel
 
-Laravel for ASP brings familiar Laravel ideas to Classic ASP:
+Laravel's developer experience, gently transplanted into a runtime that has never heard of Composer:
 
-- 🛣️ **Expressive routing** — `RouteGet` and `RoutePost` in `routes/`, with controllers handling the requests
-- 🧩 **Middleware** — API key authentication, CSRF protection, and response headers around controller actions
-- 🗃️ **Eloquent-style models** — ADO queries against an Access database in `database/`
-- 🎨 **Blade-inspired views** — escaped `{{ }}`, `@foreach`, and `@csrf` in `.blade.asp` files
-- 🏗️ **Migrations and seeders** — build tables and add sample users with Artisan commands
-- 🛠️ **Artisan CLI** — generate controllers and migrations, list routes, and manage the database
-- 🪟 **IIS deployment** — serve `public/` while the application and its `.mdb` stay behind it
+- 🛣️ **Expressive routing** — `RouteGet` and `RoutePost`, no `Global.asa` required
+- 🧩 **Middleware** — Auth, CSRF, and `X-Understanding: optional` on every response
+- 🗃️ **Eloquent-style models** — Fluent queries over an honest `.mdb` file
+- 🎨 **Blade-inspired views** — `{{ }}`, `@foreach`, and `@csrf`, with zero `<% Response.Write %>` spaghetti
+- 🏗️ **Migrations and seeders** — Schema version control for Microsoft Access, because standards matter
+- 🛠️ **Artisan CLI** — Generators, migrations, and routes, powered by 32-bit `cscript.exe`
+- 📜 **Logging** — Error logs in `storage/logs/laravel.log`, because `On Error Resume Next` is not a logging strategy
+- 🪟 **Modern IIS deployment** — Only `public/` faces the web (Parent Paths politely enabled)
 
 ## Getting Started
 
 Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/downloads/microsoft/url-rewrite), and the 32-bit Microsoft Jet OLE DB provider.
 
-1. Create and populate a new sample database from the project root:
+1. Create and populate the sample Access database from the project root:
 
    ```bat
    artisan db:create
@@ -67,17 +80,16 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
    artisan key:generate
    ```
 
-2. Point an IIS site at `public/`. Enable **32-Bit Applications** for its application pool and **Enable Parent Paths** for ASP. Give the site's anonymous identity read access to the project and modify access to `database/`, its `.mdb` file, and `storage/logs/`.
-3. Open the site's URL. To call API routes, send the generated `API_KEY` from `.env` as `X-API-Key`. You can also set `API_KEY` on the application pool to override the file value.
+2. Point an IIS site at `public/`. Enable **32-Bit Applications** on its application pool and **Enable Parent Paths** for ASP. Grant the site's anonymous identity read access to the project root and modify access to `database/`, its `.mdb` file, and `storage/logs/`.
+3. Open the site's URL. To call API routes, send the generated `API_KEY` from `.env` in the `X-API-Key` header. You can also set `API_KEY` on the application pool to override the file value.
 
-Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, and `resources/`; framework code lives in `framework/src/`.
-Unexpected application errors are written to `storage/logs/laravel.log`.
+Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, and `resources/`; framework internals live in `framework/src/`. Unexpected application errors are written to `storage/logs/laravel.log`.
 
 ## A taste of Laravel for ASP
 
 ### Routing
 
-Web and API routes point to controller actions. Middleware can be attached to individual routes.
+Clean, readable web and API routes in `routes/`, with per-route middleware.
 
 ```vbscript
 ' routes/web.asp
@@ -91,7 +103,7 @@ RouteMiddleware apiAuth
 
 ### Models
 
-The `User` model uses a small query builder backed by ADO and an Access database.
+The `User` model wraps ADO and Microsoft Jet behind a familiar query builder so your controllers never have to concatenate SQL strings by hand.
 
 ```vbscript
 Public Function All()
@@ -103,7 +115,7 @@ End Function
 
 ### Controllers
 
-Controller actions pass model data to views.
+Thin controller actions fetch model data, pack it into a `Scripting.Dictionary` (VBScript's proudest data structure), and hand it off to a view.
 
 ```vbscript
 Public Function Index(request)
@@ -119,7 +131,7 @@ End Function
 
 ### Middleware
 
-Middleware wraps a request and can add headers to the response. The API routes use `Authenticate` to check `X-API-Key`.
+A classic onion-style middleware pipeline. API routes use `Authenticate` to validate `X-API-Key`, while global middleware stamps every response with the headers it deserves.
 
 ```vbscript
 Public Function Handle(request, nextHandler)
@@ -134,7 +146,7 @@ End Function
 
 ### Blade
 
-Blade-inspired views escape `{{ }}` values, loop with `@foreach`, and provide `@csrf` for forms.
+Template files with `.blade.asp` extensions give you HTML-escaped `{{ }}`, `@foreach` loops, and `@csrf` tokens — freeing you from mixing `<% %>` tags into `<table>` layouts like it's 1999.
 
 ```html
 @foreach (user in users)
@@ -146,7 +158,7 @@ Blade-inspired views escape `{{ }}` values, loop with `@foreach`, and provide `@
 
 ### Migrations
 
-Migration files define `Up` and `Down` methods. `artisan migrate` applies pending migrations.
+Versioned `Up` and `Down` schema changes, tracked in the database and executed with `artisan migrate`. Yes, we are running schema migrations on Microsoft Access.
 
 ```vbscript
 Public Sub Up(connection)
@@ -163,7 +175,7 @@ End Sub
 
 ## CLI
 
-Run `artisan` from the project root in Command Prompt. The batch file uses 32-bit `cscript.exe`:
+Run `artisan` from the project root in Command Prompt. Under the hood, `artisan.bat` invokes 32-bit `%WINDIR%\SysWOW64\cscript.exe` so Jet OLE DB stays happy:
 
 ```bat
 artisan                                    & rem List commands
@@ -177,11 +189,14 @@ artisan migrate:fresh                      & rem Rebuild database; deletes data
 artisan route:list                         & rem List routes
 ```
 
-After generating a controller, include it in `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
+After generating a controller, add its `<!--#include-->` line to `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
 
 ## Philosophy
 
-Laravel for ASP keeps Laravel's familiar application structure while using the simplest approach that works in Classic ASP. Its API follows Laravel conventions where VBScript allows it.
+1. **AI writes the boilerplate; humans admire the architecture.** Classic ASP was never meant to have an HTTP kernel, middleware pipeline, and schema builder. Neither were humans meant to type `Set Handle = response` forty times a day.
+2. **32-bit by conviction.** Microsoft Jet 4.0 has been 32-bit since the Clinton administration, and we are not about to start an argument with COM.
+3. **Zero bundlers, explicit includes.** Need a class? Add `<!--#include file="..."-->` to `public/index.asp` in dependency order. Think of it as dependency injection with a manual transmission.
+4. **Real IIS or it didn't happen.** Static code inspection proves nothing in Classic ASP. Every shipped feature is exercised against a live IIS instance in Windows CI.
 
 ## Roadmap
 
@@ -192,10 +207,14 @@ Laravel for ASP keeps Laravel's familiar application structure while using the s
 | HTTP Kernel | ✅ Shipped |
 | HTTP Request / Response | ✅ Shipped |
 | Controllers | ✅ Shipped |
-| Models | ✅ Shipped |
-| Eloquent ORM | ✅ Shipped |
-| Views | ✅ Shipped |
+| Models & Query Builder | ✅ Shipped |
+| Migrations & Seeders | ✅ Shipped |
+| Blade-inspired Views | ✅ Shipped |
 | Artisan CLI | ✅ Shipped |
+| Logging | ✅ Shipped |
+| Eloquent Relationships | ⏳ Planned |
+| Queues (Windows Task Scheduler driver) | 🤖 Left to an AI agent |
+| 64-bit Jet OLE DB Support | 🚫 Blocked since 1999 |
 
 ## Acknowledgments
 
