@@ -126,7 +126,7 @@ Laravel for ASP keeps Laravel's familiar application structure while using the s
 | Blade | ✅ Shipped, basic syntax |
 | Models | ✅ Shipped, User example |
 | Database | ✅ Shipped, ADO and Jet |
-| Schema Builder | 🚧 In progress, basic table creation |
+| Schema Builder | ✅ Shipped, basic table creation |
 | Query Builder | ✅ Shipped, basic table queries |
 | Database Seeding | ✅ Shipped |
 | Validation | ✅ Shipped, basic input checks |
