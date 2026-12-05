@@ -50,7 +50,7 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
 1. Create the sample database from the project root:
 
    ```bat
-   %WINDIR%\SysWOW64\cscript.exe //nologo aspisan.vbs db:setup
+   %WINDIR%\SysWOW64\cscript.exe //nologo artisan.vbs db:setup
    ```
 
 2. Point an IIS site at `public/`. Enable **32-Bit Applications** for its application pool and **Enable Parent Paths** for ASP. Give the site's anonymous identity read access to the project and modify access to `database/` and its `.mdb` file.
@@ -66,10 +66,10 @@ Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, an
 
 ## CLI
 
-Run `aspisan.vbs` with 32-bit `cscript.exe` from the project root:
+Run `artisan.vbs` with 32-bit `cscript.exe` from the project root:
 
 ```bat
-%WINDIR%\SysWOW64\cscript.exe //nologo aspisan.vbs list
+%WINDIR%\SysWOW64\cscript.exe //nologo artisan.vbs list
 ```
 
 | Command | Purpose |
