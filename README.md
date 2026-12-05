@@ -1,9 +1,9 @@
 <div align="center">
 
-<h1>Laravel ASP</h1>
+<h1>Laravel for Classic ASP</h1>
 
-<p><strong>The web framework for timeless applications.</strong><br>
-Build tomorrow's applications with yesterday's technology.</p>
+<p><strong>Laravel-style web development with Classic ASP.</strong><br>
+Built with VBScript for Windows and IIS.</p>
 
 <p>
   <a href="https://github.com/ycs77/laravel-asp/actions/workflows/windows-ci.yml"><img src="https://img.shields.io/badge/Windows%20CI-GitHub%20Actions-2F3A4A?style=flat-square" alt="Windows CI on GitHub Actions"></a>
@@ -14,8 +14,8 @@ Build tomorrow's applications with yesterday's technology.</p>
 </p>
 
 <p>
-  <a href="#about">About</a> ·
-  <a href="#why-laravel-asp">Why Laravel ASP?</a> ·
+  <a href="#about-laravel-for-asp">About</a> ·
+  <a href="#why-asp">Why ASP?</a> ·
   <a href="#getting-started">Getting Started</a> ·
   <a href="#cli">CLI</a> ·
   <a href="#example">Example</a> ·
@@ -29,17 +29,19 @@ Build tomorrow's applications with yesterday's technology.</p>
 ---
 
 > [!IMPORTANT]
-> **Laravel ASP is an unofficial, satirical project.** It is not affiliated with, endorsed by, or connected to Laravel or Laravel Holdings Inc. "Laravel" is used here purely for parody and commentary.
+> **Laravel for ASP is an unofficial, satirical project.** It is not affiliated with, endorsed by, or connected to Laravel or Laravel Holdings Inc. "Laravel" is used here purely for parody and commentary.
 
 ---
 
-## About
+## About Laravel for ASP
 
-Laravel ASP is a small Laravel-inspired MVC framework for Classic ASP and VBScript. IIS hosts it, COM provides the dependencies, and the application pool stays comfortably 32-bit. The included `User` application demonstrates web pages, form submission, and a JSON API.
-
-## Why Laravel ASP?
+Laravel for ASP is a small Laravel-inspired MVC framework for Classic ASP and VBScript. IIS hosts it, COM provides the dependencies, and the application pool stays comfortably 32-bit. The included `User` application demonstrates web pages, form submission, and a JSON API.
 
 I first learned to program with Classic ASP and VBScript. Back then, everything I wrote in ASP was spaghetti code. Ten years after moving from ASP to Laravel, I can finally write elegant ASP code with AI!!!
+
+## Why ASP?
+
+Classic ASP (Active Server Pages) was introduced by Microsoft in 1996 as its first server-side scripting environment for dynamic web pages. IIS runs `.asp` files on Windows to generate those pages. ASP.NET succeeded it in 2002, but Classic ASP still runs in many long-lived enterprise systems.
 
 ## Getting Started
 
@@ -99,7 +101,7 @@ RoutePost "/users", webUsersHandler, "Store"
 
 ## Philosophy
 
-Laravel ASP keeps Laravel's familiar application structure while using the simplest approach that works in Classic ASP. Its API follows Laravel conventions where VBScript allows it.
+Laravel for ASP keeps Laravel's familiar application structure while using the simplest approach that works in Classic ASP. Its API follows Laravel conventions where VBScript allows it.
 
 ## Roadmap
 
@@ -131,6 +133,6 @@ Inspired by [Laravel](https://laravel.com/) and [Laravel COBOL](https://github.c
 
 <div align="center">
 
-<sub>Laravel ASP is an unofficial satirical project and is not affiliated with Laravel or Laravel Holdings Inc.</sub>
+<sub>Laravel for ASP is an unofficial satirical project and is not affiliated with Laravel or Laravel Holdings Inc.</sub>
 
 </div>
