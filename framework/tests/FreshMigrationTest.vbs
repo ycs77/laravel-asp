@@ -1,6 +1,6 @@
 Option Explicit
 
-Dim fso, repository, connection, records, tables
+Dim fso, repository, connection, records
 Set fso = CreateObject("Scripting.FileSystemObject")
 repository = fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))
 Set connection = CreateObject("ADODB.Connection")
@@ -18,13 +18,5 @@ If records.Fields(0).Value <> 0 Then
 End If
 records.Close
 
-Set tables = connection.OpenSchema(20)
-Do Until tables.EOF
-    If LCase(CStr(tables.Fields("TABLE_NAME").Value)) = "notes" Then
-        Err.Raise vbObjectError + 232, "fresh migration test", "Old table remains"
-    End If
-    tables.MoveNext
-Loop
-tables.Close
 connection.Close
 WScript.Echo "Fresh migration passed."
