@@ -17,8 +17,8 @@ Built with VBScript for Windows and IIS.</p>
   <a href="#about-laravel-for-asp">About</a> ·
   <a href="#why-asp">Why ASP?</a> ·
   <a href="#getting-started">Getting Started</a> ·
+  <a href="#routing">Routing</a> ·
   <a href="#cli">CLI</a> ·
-  <a href="#example">Example</a> ·
   <a href="#philosophy">Philosophy</a> ·
   <a href="#roadmap">Roadmap</a> ·
   <a href="#acknowledgments">Acknowledgments</a>
@@ -66,6 +66,53 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
 
 Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, and `resources/`; framework code lives in `framework/src/`.
 
+## Routing
+
+Like Laravel, web and API routes point to controller actions. Middleware can be attached to individual routes.
+
+```vbscript
+' routes/web.asp
+RouteGet "/users/{id}", webUsersHandler, "Show"
+RoutePost "/users", webUsersHandler, "Store"
+
+' routes/api.asp
+RouteGet "/api/users", apiUsersHandler, "Index"
+RouteMiddleware apiAuth
+```
+
+## Controllers & Views
+
+Controller actions pass data to views. Blade-inspired templates render that data with familiar directives.
+
+```vbscript
+Public Function Index(request)
+    Set Index = View.Render("users.index", data)
+End Function
+```
+
+```html
+@foreach (users as user)
+    <li>{{ user.Name }}</li>
+@endforeach
+```
+
+## Migrations
+
+Migration files define `Up` and `Down` methods. `artisan migrate` applies pending `Up` methods with a small schema builder.
+
+```vbscript
+Public Sub Up(connection)
+    Set table = Schema.Table("users")
+    table.Id
+    table.StringColumn "name", 60
+    Schema.Create table
+End Sub
+
+Public Sub Down(connection)
+    Schema.Drop "users"
+End Sub
+```
+
 ## CLI
 
 Run `artisan` from the project root in Command Prompt. The batch file uses 32-bit `cscript.exe`:
@@ -85,24 +132,6 @@ artisan
 | `route:list` | Show registered routes |
 
 After generating a controller, include it in `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
-
-## Example
-
-| Route | Result |
-| --- | --- |
-| `GET /` | Welcome page |
-| `GET /users` | User list and creation form |
-| `POST /users` | Create a user and redirect to its page |
-| `GET /users/{id}` | User page |
-| `GET /api/users` | JSON user list, requires `X-API-Key` |
-| `GET /api/users/{id}` | JSON user, requires `X-API-Key` |
-
-Routes are defined in [`routes/web.asp`](routes/web.asp) and [`routes/api.asp`](routes/api.asp). The example uses a `User` model, Blade-inspired views, a session-backed CSRF token, and an Access database.
-
-```vbscript
-RouteGet "/users/{id}", webUsersHandler, "Show"
-RoutePost "/users", webUsersHandler, "Store"
-```
 
 ## Philosophy
 
