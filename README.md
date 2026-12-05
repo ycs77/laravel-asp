@@ -17,7 +17,7 @@ Built with VBScript for Windows and IIS.</p>
   <a href="#about-laravel-for-asp">About</a> ·
   <a href="#why-asp">Why ASP?</a> ·
   <a href="#getting-started">Getting Started</a> ·
-  <a href="#routing">Routing</a> ·
+  <a href="#a-taste-of-laravel-for-asp">A Taste</a> ·
   <a href="#cli">CLI</a> ·
   <a href="#philosophy">Philosophy</a> ·
   <a href="#roadmap">Roadmap</a> ·
@@ -66,9 +66,11 @@ Requires Windows with IIS, Classic ASP, [IIS URL Rewrite](https://www.iis.net/do
 
 Only `public/` is served by IIS. Application code lives in `app/`, `routes/`, and `resources/`; framework code lives in `framework/src/`.
 
-## Routing
+## A taste of Laravel for ASP
 
-Like Laravel, web and API routes point to controller actions. Middleware can be attached to individual routes.
+### Routing
+
+Web and API routes point to controller actions. Middleware can be attached to individual routes.
 
 ```vbscript
 ' routes/web.asp
@@ -80,25 +82,64 @@ RouteGet "/api/users", apiUsersHandler, "Index"
 RouteMiddleware apiAuth
 ```
 
-## Controllers & Views
+### Models
 
-Controller actions pass data to views. Blade-inspired templates render that data with familiar directives.
+The `User` model uses a small query builder backed by ADO and an Access database.
+
+```vbscript
+Public Function All()
+    Dim query
+    Set query = DB.Table("users")
+    All = query.Fetch()
+End Function
+```
+
+### Controllers
+
+Controller actions pass model data to views.
 
 ```vbscript
 Public Function Index(request)
+    Dim model, users, data
+    Set model = New User
+    users = model.All()
+    Set data = CreateObject("Scripting.Dictionary")
+    data.Add "users", users
+
     Set Index = View.Render("users.index", data)
 End Function
 ```
+
+### Middleware
+
+Middleware wraps a request and can add headers to the response. The API routes use `Authenticate` to check `X-API-Key`.
+
+```vbscript
+Public Function Handle(request, nextHandler)
+    Dim response
+    Set response = nextHandler.Handle(request)
+    response.SetHeader "X-App", "Laravel ASP"
+    response.SetHeader "X-Powered-By", "Laravel ASP"
+    response.SetHeader "X-Understanding", "optional"
+    Set Handle = response
+End Function
+```
+
+### Blade
+
+Blade-inspired views escape `{{ }}` values, loop with `@foreach`, and provide `@csrf` for forms.
 
 ```html
 @foreach (user in users)
     <li>{{ user.Name }}</li>
 @endforeach
+
+@csrf
 ```
 
-## Migrations
+### Migrations
 
-Migration files define `Up` and `Down` methods. `artisan migrate` applies pending `Up` methods with a small schema builder.
+Migration files define `Up` and `Down` methods. `artisan migrate` applies pending migrations.
 
 ```vbscript
 Public Sub Up(connection)
@@ -118,18 +159,15 @@ End Sub
 Run `artisan` from the project root in Command Prompt. The batch file uses 32-bit `cscript.exe`:
 
 ```bat
-artisan
+artisan                                    & rem List commands
+artisan db:create                          & rem Create the database
+artisan db:seed                            & rem Insert demo users
+artisan make:controller ReportController   & rem Generate a controller
+artisan make:migration create_posts_table  & rem Generate a migration
+artisan migrate                            & rem Run pending migrations
+artisan migrate:fresh                      & rem Rebuild database; deletes data
+artisan route:list                         & rem List routes
 ```
-
-| Command | Purpose |
-| --- | --- |
-| `db:create` | Create the database file if it does not exist |
-| `db:seed` | Add the demo users; running it again adds them again |
-| `make:controller ReportController` | Create `app/Http/Controllers/ReportController.asp` |
-| `make:migration create_posts_table` | Create a timestamped migration in `database/migrations/` |
-| `migrate` | Run pending migrations from `database/migrations/` |
-| `migrate:fresh` | Recreate the database and run migrations; deletes all existing data |
-| `route:list` | Show registered routes |
 
 After generating a controller, include it in `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
 
@@ -139,25 +177,17 @@ Laravel for ASP keeps Laravel's familiar application structure while using the s
 
 ## Roadmap
 
-| Laravel feature | Status |
+| Feature | Status |
 | --- | --- |
-| Routing | ✅ Shipped, GET and POST |
-| Controllers | ✅ Shipped, web and API |
-| HTTP Request / Response | ✅ Shipped, basic wrappers |
-| Middleware | ✅ Shipped, global and route |
+| Routing | ✅ Shipped |
+| Middleware | ✅ Shipped |
 | HTTP Kernel | ✅ Shipped |
+| HTTP Request / Response | ✅ Shipped |
+| Controllers | ✅ Shipped |
+| Models | ✅ Shipped |
+| Eloquent ORM | ✅ Shipped |
 | Views | ✅ Shipped |
-| Blade | ✅ Shipped, basic syntax |
-| Models | ✅ Shipped, User example |
-| Database | ✅ Shipped, ADO and Jet |
-| Query Builder | ✅ Shipped, basic table queries |
-| Database Seeding | ✅ Shipped |
-| Validation | ✅ Shipped, basic input checks |
-| Authentication | ✅ Shipped, API key |
-| CSRF Protection | ✅ Shipped |
-| Eloquent ORM | ⏸️ Deferred |
-| Migrations | ✅ Shipped, basic migrate command |
-| Artisan CLI | ✅ Shipped, basic commands |
+| Artisan CLI | ✅ Shipped |
 
 ## Acknowledgments
 
