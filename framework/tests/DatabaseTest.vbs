@@ -25,23 +25,36 @@ DB.Configure connectionString
 Set query = DB.Table("notes")
 Set values = CreateObject("Scripting.Dictionary")
 values.Add "title", "Another table"
-query.Insert values
 
-rows = query.Fetch()
-If UBound(rows) <> 0 Then Err.Raise vbObjectError + 201, "database test", "Unexpected row count"
-If rows(0).Item("title") <> "Another table" Then
-    Err.Raise vbObjectError + 202, "database test", "Fetch returned the wrong data"
-End If
-Set row = query.Find(1)
-If row Is Nothing Then Err.Raise vbObjectError + 203, "database test", "Find returned no row"
-If row.Item("title") <> "Another table" Then
-    Err.Raise vbObjectError + 204, "database test", "Find returned the wrong data"
-End If
+It "inserts and fetches a row", GetRef("TestInsertAndFetch")
+It "finds a row by id", GetRef("TestFind")
+
 Set row = Nothing
 Set query = Nothing
 Set DB = Nothing
 fso.DeleteFile databaseFile
-WScript.Echo "Generic database query passed."
+
+Sub TestInsertAndFetch()
+    query.Insert values
+    rows = query.Fetch()
+    If UBound(rows) <> 0 Then Err.Raise vbObjectError + 201, "database test", "Unexpected row count"
+    If rows(0).Item("title") <> "Another table" Then
+        Err.Raise vbObjectError + 202, "database test", "Fetch returned the wrong data"
+    End If
+End Sub
+
+Sub TestFind()
+    Set row = query.Find(1)
+    If row Is Nothing Then Err.Raise vbObjectError + 203, "database test", "Find returned no row"
+    If row.Item("title") <> "Another table" Then
+        Err.Raise vbObjectError + 204, "database test", "Find returned the wrong data"
+    End If
+End Sub
+
+Sub It(name, testCase)
+    Call testCase()
+    WScript.Echo "PASS: " & name
+End Sub
 
 Sub LoadAsp(filePath)
     Dim stream, source

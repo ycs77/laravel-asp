@@ -1,50 +1,63 @@
-$artisan = '.\artisan.bat'
-$commands = & $artisan
-$commandText = $commands -join "`n"
-if ($LASTEXITCODE -ne 0 -or $commandText -notmatch 'make:controller' `
-    -or $commandText -notmatch 'db:create' -or $commandText -notmatch 'migrate' `
-    -or $commandText -notmatch 'migrate:fresh' -or $commandText -notmatch 'make:migration' `
-    -or $commandText -notmatch 'db:seed' -or $commandText -match 'db:setup' `
-    -or $commandText -match '(?m)^\s*list\s') {
-  throw 'The CLI did not list its commands.'
-}
-$listedCommands = @($commands | Select-Object -Skip 1 | ForEach-Object { ($_.Trim() -split '\s+')[0] })
-if (($listedCommands -join ',') -ne (($listedCommands | Sort-Object) -join ',')) {
-  throw 'The CLI commands are not alphabetically ordered.'
-}
-$routes = & $artisan route:list
-$routeText = $routes -join "`n"
-if ($LASTEXITCODE -ne 0 -or $routeText -notmatch 'GET /users/\{id\} UserController@Show' `
-    -or $routeText -notmatch 'POST /users UserController@Store') {
-  throw 'The CLI did not list the registered routes.'
-}
-& $artisan make:controller ReportController
-if ($LASTEXITCODE -ne 0) { throw 'Controller generation failed.' }
-$controller = 'app\Http\Controllers\ReportController.asp'
-if ((Get-Content -LiteralPath $controller -Raw) -notmatch 'Class ReportController') {
-  throw 'The generated controller is missing its class.'
-}
-$source = (Get-Content -LiteralPath $controller -Raw).Replace('<%', '').Replace('%>', '')
-$syntaxFile = Join-Path $env:RUNNER_TEMP 'generated-controller.vbs'
-Set-Content -LiteralPath $syntaxFile -Value $source -Encoding Ascii
-& "$env:windir\SysWOW64\cscript.exe" //nologo $syntaxFile
-if ($LASTEXITCODE -ne 0) { throw 'The generated controller has invalid VBScript.' }
-& $artisan make:controller ReportController
-if ($LASTEXITCODE -eq 0) { throw 'Controller generation overwrote an existing file.' }
-$global:LASTEXITCODE = 0
-Remove-Item -LiteralPath $controller
+. "$PSScriptRoot\..\..\tests\TestCase.ps1"
 
-& $artisan make:migration create_reports_table
-if ($LASTEXITCODE -ne 0) { throw 'Migration generation failed.' }
-$migration = Get-ChildItem 'database\migrations\*_create_reports_table.asp' | Select-Object -Last 1
-if (-not $migration) { throw 'The generated migration is missing.' }
-$migrationSource = Get-Content -LiteralPath $migration.FullName -Raw
-if ($migrationSource -notmatch 'Class CreateReportsTable' `
-    -or $migrationSource -notmatch 'Schema.Table\("reports"\)' `
-    -or $migrationSource -notmatch 'Schema.Drop "reports"') {
-  throw 'The generated migration is missing its schema methods.'
+$artisan = '.\artisan.bat'
+
+It 'lists the Artisan commands in order' {
+  $commands = & $artisan
+  $commandText = $commands -join "`n"
+  if ($LASTEXITCODE -ne 0 -or $commandText -notmatch 'make:controller' `
+      -or $commandText -notmatch 'db:create' -or $commandText -notmatch 'migrate' `
+      -or $commandText -notmatch 'migrate:fresh' -or $commandText -notmatch 'make:migration' `
+      -or $commandText -notmatch 'db:seed' -or $commandText -match 'db:setup' `
+      -or $commandText -match '(?m)^\s*list\s') {
+    throw 'The CLI did not list its commands.'
+  }
+  $listedCommands = @($commands | Select-Object -Skip 1 | ForEach-Object { ($_.Trim() -split '\s+')[0] })
+  if (($listedCommands -join ',') -ne (($listedCommands | Sort-Object) -join ',')) {
+    throw 'The CLI commands are not alphabetically ordered.'
+  }
 }
-& $artisan make:migration create_reports_table
-if ($LASTEXITCODE -eq 0) { throw 'Migration generation overwrote an existing file.' }
-$global:LASTEXITCODE = 0
-Remove-Item -LiteralPath $migration.FullName
+
+It 'lists registered routes' {
+  $routes = & $artisan route:list
+  $routeText = $routes -join "`n"
+  if ($LASTEXITCODE -ne 0 -or $routeText -notmatch 'GET /users/\{id\} UserController@Show' `
+      -or $routeText -notmatch 'POST /users UserController@Store') {
+    throw 'The CLI did not list the registered routes.'
+  }
+}
+
+It 'generates a controller without overwriting it' {
+  & $artisan make:controller ReportController
+  if ($LASTEXITCODE -ne 0) { throw 'Controller generation failed.' }
+  $controller = 'app\Http\Controllers\ReportController.asp'
+  if ((Get-Content -LiteralPath $controller -Raw) -notmatch 'Class ReportController') {
+    throw 'The generated controller is missing its class.'
+  }
+  $source = (Get-Content -LiteralPath $controller -Raw).Replace('<%', '').Replace('%>', '')
+  $syntaxFile = Join-Path $env:RUNNER_TEMP 'generated-controller.vbs'
+  Set-Content -LiteralPath $syntaxFile -Value $source -Encoding Ascii
+  & "$env:windir\SysWOW64\cscript.exe" //nologo $syntaxFile
+  if ($LASTEXITCODE -ne 0) { throw 'The generated controller has invalid VBScript.' }
+  & $artisan make:controller ReportController
+  if ($LASTEXITCODE -eq 0) { throw 'Controller generation overwrote an existing file.' }
+  $global:LASTEXITCODE = 0
+  Remove-Item -LiteralPath $controller
+}
+
+It 'generates a migration without overwriting it' {
+  & $artisan make:migration create_reports_table
+  if ($LASTEXITCODE -ne 0) { throw 'Migration generation failed.' }
+  $migration = Get-ChildItem 'database\migrations\*_create_reports_table.asp' | Select-Object -Last 1
+  if (-not $migration) { throw 'The generated migration is missing.' }
+  $migrationSource = Get-Content -LiteralPath $migration.FullName -Raw
+  if ($migrationSource -notmatch 'Class CreateReportsTable' `
+      -or $migrationSource -notmatch 'Schema.Table\("reports"\)' `
+      -or $migrationSource -notmatch 'Schema.Drop "reports"') {
+    throw 'The generated migration is missing its schema methods.'
+  }
+  & $artisan make:migration create_reports_table
+  if ($LASTEXITCODE -eq 0) { throw 'Migration generation overwrote an existing file.' }
+  $global:LASTEXITCODE = 0
+  Remove-Item -LiteralPath $migration.FullName
+}
