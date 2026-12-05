@@ -89,7 +89,7 @@ artisan list
 
 After generating a controller, include it in `public/index.asp` and register its route in `routes/`. Existing controller files are never overwritten.
 
-Migrations can define tables with `Schema.Table`, `table.Id`, `table.StringColumn`, and `table.Integer`, then call `Schema.Create table`. Use `Schema.Drop` in `Down`. `migrate:fresh` does not seed the database; run `artisan db:seed` afterward if needed.
+Migrations can define tables with `Schema.Table`, `table.Id`, `table.StringColumn`, and `table.IntegerColumn`, then call `Schema.Create table`. Use `Schema.Drop` in `Down`. `migrate:fresh` does not seed the database; run `artisan db:seed` afterward if needed.
 
 ## Example
 

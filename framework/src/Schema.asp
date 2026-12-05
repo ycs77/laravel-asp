@@ -58,7 +58,7 @@ Class SchemaBlueprint
         AddColumn name, "TEXT(" & CLng(length) & ")"
     End Sub
 
-    Public Sub Integer(name)
+    Public Sub IntegerColumn(name)
         AddColumn name, "LONG"
     End Sub
 

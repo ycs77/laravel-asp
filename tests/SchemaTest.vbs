@@ -13,7 +13,7 @@ Schema.Configure connection
 Set table = Schema.Table("reports")
 table.Id
 table.StringColumn "title", 120
-table.Integer "views"
+table.IntegerColumn "views"
 Schema.Create table
 
 connection.Execute "INSERT INTO [reports] ([title], [views]) VALUES ('Example', 3)"

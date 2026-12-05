@@ -43,3 +43,12 @@ if ($migrationSource -notmatch 'Class CreateReportsTable' `
 if ($LASTEXITCODE -eq 0) { throw 'Migration generation overwrote an existing file.' }
 $global:LASTEXITCODE = 0
 Remove-Item -LiteralPath $migration.FullName
+
+$schemaSource = (Get-Content -LiteralPath 'framework\src\Schema.asp' -Raw).Replace('<%', '').Replace('%>', '')
+$schemaFile = Join-Path $env:RUNNER_TEMP 'schema.vbs'
+Set-Content -LiteralPath $schemaFile -Value $schemaSource -Encoding Ascii
+$schemaOutput = & "$env:windir\SysWOW64\cscript.exe" //nologo $schemaFile 2>&1
+if ($LASTEXITCODE -ne 0 -or ($schemaOutput -join "`n") -match 'compilation error') {
+  $schemaOutput | Write-Host
+  throw 'The schema builder has invalid VBScript.'
+}
