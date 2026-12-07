@@ -46,12 +46,12 @@ Class HttpKernel
     End Function
 
     Public Function MiddlewareFor(route)
-        Dim responseHeaders, csrfMiddleware, routeMiddleware, handlers(), count, handler
-        Set responseHeaders = New ConfigureResponseHeaders
+        Dim appHeaders, csrfMiddleware, routeMiddleware, handlers(), count, handler
+        Set appHeaders = New AppHeaders
         Set csrfMiddleware = New VerifyCsrfToken
         routeMiddleware = route.Middleware
         ReDim handlers(UBound(routeMiddleware) + 2)
-        Set handlers(0) = responseHeaders
+        Set handlers(0) = appHeaders
         Set handlers(1) = csrfMiddleware
         count = 2
         For Each handler In routeMiddleware
