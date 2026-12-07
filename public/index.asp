@@ -20,7 +20,7 @@
 <!--#include file="../app/Http/Controllers/WelcomeController.asp"-->
 <!--#include file="../app/Http/Controllers/UserController.asp"-->
 <!--#include file="../app/Http/Controllers/Api/UserController.asp"-->
-<!--#include file="../app/Http/Middleware/ConfigureResponseHeaders.asp"-->
+<!--#include file="../app/Http/Middleware/AppHeaders.asp"-->
 <!--#include file="../app/Http/Middleware/VerifyCsrfToken.asp"-->
 <!--#include file="../app/Http/Middleware/Authenticate.asp"-->
 <!--#include file="../app/Http/Kernel.asp"-->
